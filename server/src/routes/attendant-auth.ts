@@ -43,7 +43,8 @@ export function registerAttendantAuthRoutes(app: Express) {
       let attendant: any;
       try {
         attendant = await makePointifyRequest(`/attendants/${loginResponse.userdata._id}`, {
-          method: 'GET'
+          method: 'GET',
+          headers: { Authorization: `Bearer ${loginResponse.token}` }
         });
       } catch (error) {
         console.log('Could not fetch attendant permissions from API, using empty array:', error.message);
@@ -52,6 +53,13 @@ export function registerAttendantAuthRoutes(app: Express) {
 
       console.log('Pointify API response:', attendant?.shopId);
 
+
+      // The upstream returns an error body (not a throw) when it rejects the
+      // lookup; never mint a session with empty permissions from that.
+      if (!attendant?._id) {
+        console.error('Attendant record lookup failed:', attendant);
+        return res.status(502).json({ error: "Could not load your permissions. Please try again." });
+      }
 
       // Check if attendant is active
       if (attendant.status === 'inactive') {
@@ -69,6 +77,7 @@ export function registerAttendantAuthRoutes(app: Express) {
         shopId: attendant.shopId,
         adminId: attendant.adminId,
         permissions: attendant.permissions || [],
+        upstreamToken: loginResponse.token,
         loginTime: new Date().toISOString()
       });
 
@@ -139,7 +148,8 @@ export function registerAttendantAuthRoutes(app: Express) {
       if (!attendant?.permissions) {
         try {
           attendant = await makePointifyRequest(`/attendants/${attendant?._id}`, {
-            method: 'GET'
+            method: 'GET',
+            headers: { Authorization: `Bearer ${loginResponse.token}` }
           });
         } catch (error: any) {
           console.log('Could not fetch attendant permissions from API, using response as-is:', error.message);
@@ -174,6 +184,7 @@ export function registerAttendantAuthRoutes(app: Express) {
           shopId: attendant?.shopId?._id || attendant?.shopId,
           adminId: attendant.adminId,
           permissions: attendant.permissions || [],
+          upstreamToken: loginResponse.token,
           loginTime: new Date().toISOString()
         })
       });
@@ -258,9 +269,14 @@ export function registerAttendantAuthRoutes(app: Express) {
         // Try direct attendant fetch first (more reliable for getting updated permissions)
         let freshAttendant;
         try {
+          const upstreamAuth: Record<string, string> =
+            typeof decoded.upstreamToken === 'string' ? { Authorization: `Bearer ${decoded.upstreamToken}` } : {};
           freshAttendant = await makePointifyRequest(`/attendants/${decoded.attendantId}`, {
-            method: 'GET'
+            method: 'GET',
+            headers: upstreamAuth
           });
+          // An error body (e.g. "Access token required") is not an attendant.
+          if (!freshAttendant?._id) throw new Error('Upstream did not return an attendant record');
         } catch (directError) {
           
           // Fallback to shop filter if direct fetch fails
@@ -269,7 +285,8 @@ export function registerAttendantAuthRoutes(app: Express) {
           
           const queryParams = new URLSearchParams({ shopId, adminId });
           const attendantsResponse = await makePointifyRequest(`/attendants/shop/filter?${queryParams.toString()}`, {
-            method: 'GET'
+            method: 'GET',
+            headers: typeof decoded.upstreamToken === 'string' ? { Authorization: `Bearer ${decoded.upstreamToken}` } : {}
           });
 
           freshAttendant = attendantsResponse?.data?.find((att: any) => 

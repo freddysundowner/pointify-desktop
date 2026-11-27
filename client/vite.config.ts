@@ -74,6 +74,10 @@ export default defineConfig({
         // they stay out of the initial bundle and are only fetched by the
         // (lazy-loaded) routes that actually use them.
         manualChunks(id) {
+          // Vite's dynamic-import preload helper and the CJS interop helpers
+          // are needed by the entry on every load. Left alone they get merged
+          // into pdf-vendor, which then ships 800KB to every first visit.
+          if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) return 'vite-helpers';
           if (!id.includes('node_modules')) return;
           if (id.includes('/jspdf') || id.includes('/html2canvas') || id.includes('/dompurify') || id.includes('/canvg')) return 'pdf-vendor';
           if (id.includes('/xlsx')) return 'xlsx-vendor';

@@ -158,3 +158,25 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     return res.status(401).json({ error: "Could not verify token" });
   }
 }
+
+
+/**
+ * Attendant sessions carry our own signed token, which the upstream API
+ * rejects ("Invalid or expired token"). The login stores the upstream's token
+ * inside the signed payload; swap it in so routes that forward the caller's
+ * Authorization header work for attendants. Must run AFTER requireAuth (which
+ * verifies the signed token) and is skipped for the attendant auth routes,
+ * which verify the signed token themselves.
+ */
+export function useUpstreamTokenForAttendants(req: Request, _res: Response, next: NextFunction) {
+  if (req.path.startsWith("/auth/attendant")) return next();
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (token) {
+    const payload = verifyAttendantToken(token);
+    if (payload && typeof payload.upstreamToken === "string") {
+      req.headers.authorization = `Bearer ${payload.upstreamToken}`;
+    }
+  }
+  next();
+}

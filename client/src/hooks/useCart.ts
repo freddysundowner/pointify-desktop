@@ -164,6 +164,7 @@ export const useCart = (products: Product[], taxRate: number, saleType: SaleType
           discount: 0,
           total: price,
           originalPrice: price,
+          buyingPrice: Number((product as any).buyingPrice || 0),
           maxDiscount: product.maxDiscount || 0,
           serialnumber: product?.serialnumber,
           orderId: passedOrderId || orderId,

@@ -21,7 +21,7 @@ dayjs.extend(relativeTime);
 const timeAgo = (date) => {
   // Show the sale time in Kenyan time (EAT, UTC+3) so it matches the receipt and
   // the rest of the app, instead of raw UTC.
-  return dayjs.utc(date).tz('Africa/Nairobi').format("DD/MM/YYYY hh:mm:ss A");
+  return dayjs(date).tz('Africa/Nairobi').format("DD/MM/YYYY hh:mm:ss A");
 };
 
 import { 
@@ -361,7 +361,7 @@ export default function BusinessDashboard() {
 
 
   // Process real sales data from API
-  const recentSales = Array.isArray(salesData?.data) ? salesData.data.map((sale: any) => ({
+  const recentSales = Array.isArray(salesData?.data) ? [...salesData.data].sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((sale: any) => ({
     id: sale._id, // Use _id for navigation
     receiptNo: sale.receiptNo || sale._id, // Keep receipt number for display
     customer: sale.customerName || sale.customerId?.name || sale.customer?.name || "Walk-in",

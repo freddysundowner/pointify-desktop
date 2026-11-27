@@ -1,7 +1,7 @@
 import "./load-env.js";
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes.js";
-import { getGlobalApiMode } from "./config.js";
+import { getGlobalApiMode, callerAuthContext } from "./config.js";
 import "./network-status-handler.js";
 import path from "path";
 import fs from "fs";
@@ -14,6 +14,7 @@ const app = express();
 app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
 
 app.use(express.json({ limit: "50mb" }));
+app.use(callerAuthContext);
 app.use(express.urlencoded({ extended: false, limit: "50mb" }));
 // Logger for /api
 app.use((req, res, next) => {
@@ -96,6 +97,10 @@ app.use((req, res, next) => {
   console.log(`📁 Serving static files from: ${staticPath} (exists: ${staticExists})`);
   if (staticExists) {
     app.use(express.static(staticPath));
+    // A missing hashed asset must 404, not fall through to index.html (200):
+    // that HTML would be cached as "the JS file" and break the app until the
+    // cache is cleared.
+    app.use("/assets", (_req, res) => res.status(404).end());
     app.get("*", (req, res, next) => {
       if (!req.path.startsWith("/api")) {
         res.sendFile(indexHtmlPath, (err) => {

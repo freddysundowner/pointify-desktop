@@ -7,7 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiCall, API_ENDPOINTS, rawApiFetch } from "@/lib/api-config";
 import { useEffect } from "react";
 import { usbPrinter } from "@/lib/usb-printer";
-import { tryAgentPrintReceipt } from "@/lib/print-agent";
+import { tryAgentPrintReceipt, tryAgentPrintKitchen } from "@/lib/print-agent";
 import { useQuery } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/store/store";
@@ -167,7 +167,80 @@ ${primaryShop?.receipt_show_payment !== false && transaction?.paymentMethod === 
     setTimeout(() => { w.focus(); w.print(); }, 400);
   };
 
+  // Restaurant mode: the kitchen gets its own ticket (items/quantities only,
+  // no prices) in addition to the customer receipt.
+  const printKitchenTicket = async () => {
+    const ticket = {
+      shopName: primaryShop?.name || 'Kitchen',
+      orderNumber: String(transaction?.id ?? Date.now()),
+      date: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      customerName: transaction?.customerName && transaction.customerName !== 'Walk-in' ? transaction.customerName : undefined,
+      attendant: attendantName,
+      note: extraChargesArr[0]?.name,
+      items: items.map((item: any) => ({ name: item.name, quantity: item.quantity, note: item.accompaniments || '' })),
+    };
+    try {
+      const statusRes = await rawApiFetch('/api/printer/status', { auth: 'none' });
+      const status = statusRes.ok ? await statusRes.json() : null;
+      if (!status?.initialized) return;
+
+      if (status?.config?.type === 'TCP') {
+        try {
+          if (await tryAgentPrintKitchen(status.config, ticket)) {
+            toast({ title: "Order Sent to Kitchen", description: `Order #${ticket.orderNumber} printed.` });
+            return;
+          }
+        } catch (agentErr: any) {
+          toast({ title: "Kitchen Print Failed", description: agentErr?.message || "Could not reach the kitchen printer.", variant: "destructive" });
+        }
+      }
+
+      if (status?.config?.type === 'WEBUSB') {
+        if (!usbPrinter.isConnected()) await usbPrinter.reconnect();
+        if (!usbPrinter.isConnected()) return;
+        try {
+          await usbPrinter.printKitchenTicket(ticket);
+          toast({ title: "Order Sent to Kitchen", description: `Order #${ticket.orderNumber} printed.` });
+        } catch (usbErr: any) {
+          toast({ title: "Kitchen Print Failed", description: usbErr.message, variant: "destructive" });
+        }
+        return;
+      }
+
+      const html = `<!DOCTYPE html><html><head><title>Kitchen Order</title>
+<style>
+  body{font-family:monospace;font-size:14px;width:280px;margin:0 auto;padding:8px}
+  .center{text-align:center} .bold{font-weight:bold}
+  hr{border:none;border-top:1px dashed #000}
+  .item{font-size:18px;font-weight:bold;margin:6px 0}
+</style></head><body>
+<div class="center bold" style="font-size:18px">KITCHEN ORDER</div>
+<div class="center">${ticket.shopName}</div>
+<hr/>
+<div class="bold" style="font-size:18px">Order #: ${ticket.orderNumber}</div>
+<div>Time: ${ticket.date}</div>
+${ticket.customerName ? `<div>Customer: ${ticket.customerName}</div>` : ''}
+<div>Waiter: ${ticket.attendant}</div>
+<hr/>
+${ticket.items.map((i: any) => `<div class="item">${i.quantity}x ${i.name}${i.note ? `<div style="font-size:13px;font-weight:normal;padding-left:10px;color:#555;margin-top:2px">${i.note}</div>` : ''}</div>`).join('')}
+${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
+</body></html>`;
+      const w = window.open('', '_blank', 'width=400,height=600');
+      if (!w) return;
+      w.document.write(html);
+      w.document.close();
+      setTimeout(() => { w.focus(); w.print(); }, 400);
+    } catch (err) {
+      console.error('Kitchen ticket print failed:', err);
+    }
+  };
+
   const printThermal = async (receiptData?: any) => {
+    await printCustomerReceipt(receiptData);
+    if ((primaryShop as any)?.isRestaurant) await printKitchenTicket();
+  };
+
+  const printCustomerReceipt = async (receiptData?: any) => {
     const data = (receiptData && typeof receiptData.preventDefault !== 'function')
       ? receiptData
       : getPrintData();
@@ -313,6 +386,10 @@ ${primaryShop?.receipt_show_payment !== false && transaction?.paymentMethod === 
       yPos += 15;
       doc.setFont('helvetica', 'normal');
       doc.text(`Payment Method: ${transaction?.paymentMethod}`, 20, yPos);
+      if (transaction?.paymentMethod === 'credit' && Number((transaction as any).amountPaid) > 0) {
+        yPos += 6; doc.text(`Paid: ${currency} ${Number((transaction as any).amountPaid).toFixed(2)}`, 20, yPos);
+        yPos += 6; doc.text(`Balance: ${currency} ${Number((transaction as any).outstandingBalance || 0).toFixed(2)}`, 20, yPos);
+      }
       if (transaction?.paymentMethod === 'mpesa' && (transaction as any)?.mpesaTransId) {
         yPos += 6;
         doc.text(`M-Pesa Ref: ${(transaction as any).mpesaTransId}`, 20, yPos);
@@ -459,10 +536,24 @@ ${primaryShop?.receipt_show_payment !== false && transaction?.paymentMethod === 
 
               {/* Payment method (hidden when the shop turns it off) */}
               {primaryShop?.receipt_show_payment === false ? null : transaction.paymentMethod !== 'split' ? (
-                <div className="flex justify-between text-gray-500 text-[11px] pt-0.5">
-                  <span>Payment</span>
-                  <span className="capitalize font-medium">{transaction.paymentMethod}</span>
-                </div>
+                <>
+                  <div className="flex justify-between text-gray-500 text-[11px] pt-0.5">
+                    <span>Payment</span>
+                    <span className="capitalize font-medium">{transaction.paymentMethod}</span>
+                  </div>
+                  {transaction.paymentMethod === 'credit' && Number((transaction as any).amountPaid) > 0 && (
+                    <>
+                      <div className="flex justify-between text-gray-500 text-[11px]">
+                        <span>Paid</span>
+                        <span>{currency} {Number((transaction as any).amountPaid).toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between text-gray-700 text-[11px] font-medium">
+                        <span>Balance</span>
+                        <span>{currency} {Number((transaction as any).outstandingBalance || 0).toFixed(2)}</span>
+                      </div>
+                    </>
+                  )}
+                </>
               ) : (
                 <div className="pt-1 space-y-0.5 text-[11px]">
                   <p className="text-gray-500 font-medium">Split Payment</p>

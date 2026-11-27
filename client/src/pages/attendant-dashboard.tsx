@@ -460,49 +460,51 @@ function AttendantDashboardContent() {
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
           </Button>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={handleLogout}
+            className="h-9 gap-2"
+          >
+            <Lock className="w-4 h-4" />
+            <span className="hidden sm:inline">Lock</span>
+          </Button>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8 w-full flex flex-col">
+      <main className="flex-1 overflow-auto p-4 sm:p-6 w-full flex flex-col">
 
         {/* Active Tiles */}
-        <div className="space-y-8">
-          {activeGroups.map((group) => (
-            <section key={`active-${group.id}`} className="space-y-4">
-              <div className="flex items-center gap-2.5 px-1">
-                <div className={`w-2.5 h-2.5 rounded-full ${group.color} shadow-sm`} />
-                <h2 className="text-lg font-bold text-slate-900 tracking-tight">{group.title}</h2>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                {group.subActions.map((action) => (
-                  <Card
-                    key={action.title}
-                    className="group cursor-pointer hover:border-primary/40 hover:shadow-lg transition-all duration-300 bg-white border-slate-200 overflow-hidden relative active:scale-[0.98] shadow-sm"
-                    onClick={() => setLocation(action.route)}
-                  >
-                    <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${group.color} transition-all duration-300 group-hover:w-2`} />
-                    <CardContent className="p-6 flex flex-col h-full gap-5 pl-7">
-                      <div className="flex justify-between items-start">
-                        <div className="p-3.5 rounded-2xl bg-slate-50 text-slate-700 group-hover:bg-primary/10 group-hover:text-primary transition-colors shadow-sm ring-1 ring-slate-100">
-                          <action.icon className="w-7 h-7" strokeWidth={1.5} />
-                        </div>
-                        <div className="bg-slate-50 p-1.5 rounded-full text-slate-400 group-hover:text-primary group-hover:bg-primary/10 transition-colors opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0">
-                          <ChevronRight className="w-4 h-4" />
-                        </div>
+        <div className="space-y-6 max-w-6xl w-full mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {activeGroups.flatMap((group) =>
+              group.subActions.map((action) => (
+                <Card
+                  key={`${group.id}-${action.title}`}
+                  className="group cursor-pointer hover:border-primary/40 hover:shadow-md transition-all bg-white border-slate-200 overflow-hidden relative active:scale-[0.98] shadow-sm"
+                  onClick={() => setLocation(action.route)}
+                >
+                  <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${group.color}`} />
+                  <CardContent className="p-5 pl-6 flex flex-col gap-4 h-full">
+                    <div className="flex items-start justify-between">
+                      <div className="p-3 rounded-xl bg-slate-50 text-slate-700 group-hover:bg-primary/10 group-hover:text-primary transition-colors ring-1 ring-slate-100">
+                        <action.icon className="w-6 h-6" strokeWidth={1.75} />
                       </div>
-                      <div className="space-y-1.5 mt-auto">
-                        <h3 className="font-semibold text-slate-900 text-lg leading-tight group-hover:text-primary transition-colors">{action.title}</h3>
-                        <p className="text-sm text-slate-500 line-clamp-2 leading-snug">
-                          {action.description}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </section>
-          ))}
+                      <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        <span className={`w-1.5 h-1.5 rounded-full ${group.color}`} />
+                        {group.title}
+                      </span>
+                    </div>
+                    <div className="mt-auto">
+                      <h3 className="font-semibold text-slate-900 text-base leading-tight group-hover:text-primary transition-colors">{action.title}</h3>
+                      <p className="text-sm text-slate-500 mt-1 leading-snug">{action.description}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
 
           {activeGroups.length === 0 && (
             <Card className="mb-8">
@@ -514,15 +516,6 @@ function AttendantDashboardContent() {
             </Card>
           )}
         </div>
-
-        <Button
-          variant="destructive"
-          onClick={handleLogout}
-          className="fixed bottom-6 right-6 h-16 px-6 text-lg font-semibold gap-3 rounded-full shadow-xl z-20"
-        >
-          <Lock className="w-6 h-6" />
-          Lock
-        </Button>
 
       </main>
     </div>

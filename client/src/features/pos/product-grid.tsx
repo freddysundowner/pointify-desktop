@@ -100,6 +100,7 @@ export default function ProductGrid({
   const { selectedShopId } = useSelector((state: RootState) => state.shop);
   const { shopData } = usePOSShop();
   const allowNegativeSelling = shopData?.allownegativeselling === true;
+  const showBuyingPriceInCart = shopData?.showbuyingpriceincart === true;
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("");
   const [selectedCustomerId, setSelectedCustomerId] = useState<string>("");
@@ -146,6 +147,8 @@ export default function ProductGrid({
   const mpesaListFlowIdRef = useRef<number>(0);
   const [bankTransactionId, setBankTransactionId] = useState("");
   const [creditDueDate, setCreditDueDate] = useState("");
+  // Deposit paid upfront on a credit sale; the remainder goes on the customer's account.
+  const [creditAmountPaid, setCreditAmountPaid] = useState("");
   useEffect(() => {
     if (selectedPaymentMethod === "credit" && !creditDueDate) {
       const d = new Date();
@@ -970,6 +973,9 @@ export default function ProductGrid({
           ...(variables.salesnote ? { salesnote: variables.salesnote } : {}),
           ...(variables.mpesaTransId ? { mpesaTransId: variables.mpesaTransId } : {}),
           ...(variables.mpesaTotal ? { mpesaTotal: variables.mpesaTotal } : {}),
+          ...(variables.paymentType === "credit"
+            ? { amountPaid: variables.amountPaid, outstandingBalance: variables.outstandingBalance }
+            : {}),
         };
         
         onCheckout(realTransaction);
@@ -979,6 +985,7 @@ export default function ProductGrid({
       setSelectedPaymentMethod("");
       setMpesaTransactionId("");
       setBankTransactionId("");
+      setCreditAmountPaid("");
       setExtraChargeAmount(0);
       setExtraChargeInputValue("");
       setShowExtraChargeInput(false);
@@ -1025,6 +1032,7 @@ export default function ProductGrid({
 
         setShowPaymentDialog(false);
         setSelectedPaymentMethod("");
+        setCreditAmountPaid("");
         setExtraChargeAmount(0);
         setExtraChargeInputValue("");
         setShowExtraChargeInput(false);
@@ -1262,6 +1270,9 @@ export default function ProductGrid({
   };
 
   const grandTotal = totals.total + extraChargeAmount;
+  const creditPaid = Math.max(0, parseFloat(creditAmountPaid) || 0);
+  const creditBalance = Math.max(0, grandTotal - creditPaid);
+  const creditPaidInvalid = creditPaid >= grandTotal && grandTotal > 0;
   // STK push is only possible once the shop is linked to a SunPay merchant.
   const mpesaLinked = Boolean(shopData?.sunpay_merchant_ref);
   // Shop-level setting: when true (default), every M-Pesa code must be validated
@@ -1354,6 +1365,15 @@ export default function ProductGrid({
           toast({
             title: "Due Date Required",
             description: "Please select a due date for credit sale",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        if (creditPaidInvalid) {
+          toast({
+            title: "Amount Paid Too High",
+            description: `Amount paid must be less than the total (Ksh ${grandTotal.toFixed(2)}). Use Cash if the customer is paying in full.`,
             variant: "destructive",
           });
           return;
@@ -1510,9 +1530,11 @@ export default function ProductGrid({
                 !isHold && selectedPaymentMethod === "split" ? splitAmounts.bank : 0.0,
       bankTransId: !isHold && selectedPaymentMethod === "bank" ? bankTransactionId : 
                   !isHold && selectedPaymentMethod === "split" && splitAmounts.bank > 0 ? `BANK_${Date.now()}` : "",
-      amountPaid: isHold || selectedPaymentMethod === "credit" ? 0.0 : 
+      amountPaid: isHold ? 0.0 :
+                 selectedPaymentMethod === "credit" ? creditPaid :
                  selectedPaymentMethod === "split" ? splitAmounts.cash : parseFloat(grandTotal.toString()),
-      outstandingBalance: isHold || selectedPaymentMethod === "credit" ? parseFloat(grandTotal.toString()) : 0.0,
+      outstandingBalance: isHold ? parseFloat(grandTotal.toString()) :
+                 selectedPaymentMethod === "credit" ? creditBalance : 0.0,
       paymentType: isHold ? "cash" : selectedPaymentMethod,
       paymentTag: isHold ? "cash" : selectedPaymentMethod,
       totalDiscount: parseFloat(totals.discount.toString()),
@@ -1561,7 +1583,9 @@ export default function ProductGrid({
       } else if (selectedPaymentMethod === "credit") {
         toast({
           title: "Credit Sale Created",
-          description: `Credit sale created for ${selectedCustomer?.name || 'customer'} due ${creditDueDate}`,
+          description: creditPaid > 0
+            ? `Ksh ${creditPaid.toFixed(2)} paid, Ksh ${creditBalance.toFixed(2)} on credit for ${selectedCustomer?.name || 'customer'} due ${creditDueDate}`
+            : `Credit sale created for ${selectedCustomer?.name || 'customer'} due ${creditDueDate}`,
         });
       }
       // Receipt handling and cleanup is now done in mutation's onSuccess callback
@@ -2019,6 +2043,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
     resetMpesaStk();
     setBankTransactionId("");
     setCreditDueDate("");
+    setCreditAmountPaid("");
     setSplitAmounts({ cash: 0, mpesa: 0, bank: 0 });
     setCashReceived("");
     setIsCustomDateTime(false);
@@ -2518,6 +2543,9 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                               <p className="text-gray-400 text-xs">
                                 {(item as any).manageByPrice ? "Sale amount: " : ""}
                                 Ksh {item.price.toFixed(2)}{(item as any).manageByPrice ? "" : " each"}
+                                {showBuyingPriceInCart && !(item as any).manageByPrice && (
+                                  <span className="text-gray-500 ml-1">(Buying: Ksh {Number((item as any).buyingPrice ?? 0).toFixed(2)})</span>
+                                )}
                                 {(item.maxDiscount || 0) > 0 && (
                                   <span className="text-green-500 ml-1">−Ksh {(item.discount || 0).toFixed(2)}</span>
                                 )}
@@ -2652,6 +2680,9 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                           {/* Column 2: Unit Price */}
                           <div className="text-right">
                             <p className="font-semibold text-gray-800">Ksh {item.price.toFixed(2)}</p>
+                            {showBuyingPriceInCart && !(item as any).manageByPrice && (
+                              <p className="text-xs text-gray-500">Buying: Ksh {Number((item as any).buyingPrice ?? 0).toFixed(2)}</p>
+                            )}
                             {(item as any).manageByPrice && (
                               <p className="text-xs text-purple-600">Sale amount</p>
                             )}
@@ -3705,6 +3736,27 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                       className="h-9 text-sm border-orange-200 bg-white focus:border-orange-400"
                       min={new Date().toISOString().split("T")[0]}
                     />
+                    <div>
+                      <label className="text-xs font-medium text-orange-800 mb-1 block">Amount paid now (optional)</label>
+                      <Input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        placeholder="0.00"
+                        value={creditAmountPaid}
+                        onChange={(e) => setCreditAmountPaid(e.target.value)}
+                        className="h-9 text-sm border-orange-200 bg-white focus:border-orange-400"
+                      />
+                      <div className="flex justify-between text-xs font-medium mt-1">
+                        <span className="text-gray-600">Paid: Ksh {creditPaid.toFixed(2)}</span>
+                        <span className={creditPaidInvalid ? "text-red-600" : "text-orange-700"}>
+                          On credit: Ksh {creditBalance.toFixed(2)}
+                        </span>
+                      </div>
+                      {creditPaidInvalid && (
+                        <p className="text-xs text-red-600 mt-1">Must be less than the total — use Cash for full payment.</p>
+                      )}
+                    </div>
                     {selectedCustomer && (
                       <div className="bg-white p-2 rounded-lg border border-orange-200 text-xs">
                         <p className="font-semibold text-gray-900">{selectedCustomer.name}</p>
@@ -3794,7 +3846,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                   <Button
                     onClick={handleCompletePayment}
                     disabled={!selectedPaymentMethod || createTransactionMutation.isPending ||
-                      (selectedPaymentMethod === "credit" && (!selectedCustomerId || !creditDueDate)) ||
+                      (selectedPaymentMethod === "credit" && (!selectedCustomerId || !creditDueDate || creditPaidInvalid)) ||
                       (selectedPaymentMethod === "mpesa" && mpesaValidationEnforced && mpesaStkStatus !== "success" && mpesaVerifyStatus !== "verified") ||
                       (selectedPaymentMethod === "mpesa" && mpesaValidationEnforced && mpesaUnderpaid)}
                     className="flex-1 h-11 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold"

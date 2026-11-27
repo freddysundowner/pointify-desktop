@@ -18,7 +18,7 @@ import type { PurchaseItem } from "@shared/schema";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/store";
 import { usePrimaryShop } from "../../hooks/usePrimaryShop";
-import { rawApiFetch } from "@/lib/api-config";
+import { rawApiFetch, apiCall } from "@/lib/api-config";
 
 export default function CreatePurchase() {
   const [location, setLocation] = useLocation();
@@ -66,6 +66,31 @@ export default function CreatePurchase() {
   const [items, setItems] = useState<PurchaseItem[]>([]);
   const [productSearchOpen, setProductSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchTerm.trim()), 300);
+    return () => clearTimeout(t);
+  }, [searchTerm]);
+
+  // The context only holds the first page (50) of products, so typing a name
+  // must search on the server (same endpoint Inventory uses) to find the rest.
+  const { data: searchedProducts, isFetching: searchingProducts } = useQuery({
+    queryKey: ['/api/v2/products/list', 'purchase-search', shopId, debouncedSearch],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: '1', reason: '', date: '', limit: '50', name: debouncedSearch,
+        shop: shopId || '', type: '', stockMode: '', sort: '', productid: '',
+        barcodeid: '', productType: '', useWarehouse: 'true', warehouse: 'false',
+      });
+      if (attendantId) params.append('attendantId', attendantId as string);
+      else if (admin?._id) params.append('adminid', admin._id);
+      const response = await apiCall(`/api/v2/products/list?${params.toString()}`, { method: 'GET' });
+      const data = await response.json();
+      return (Array.isArray(data) ? data : data.data || data.products || []) as any[];
+    },
+    enabled: !!shopId && debouncedSearch.length > 0,
+    staleTime: 30_000,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
 
@@ -81,8 +106,9 @@ export default function CreatePurchase() {
       setItems(newItems);
     } else {
       // Add new product to order  
-      const newItem: PurchaseItem & { sellingPrice?: number } = {
+      const newItem: PurchaseItem & { sellingPrice?: number; productId?: string } = {
         productName: product.name || product.title,
+        productId: product._id,
         quantity: 1,
         unitCost: product.buyingPrice || 0,
         totalCost: product.buyingPrice || 0,
@@ -142,7 +168,7 @@ export default function CreatePurchase() {
       const purchaseItems = validItems.map(item => {
         const product = productByName.get(item.productName);
         return {
-          product: product?._id || null,
+          product: (item as any).productId || product?._id || null,
           quantity: item.quantity,
           unitPrice: item.unitCost,
           sellingPrice: (item as any).sellingPrice || product?.sellingPrice || item.unitCost * 1.5, // Use custom selling price or default
@@ -313,7 +339,7 @@ export default function CreatePurchase() {
                   <DialogHeader>
                     <DialogTitle>Select Products to Add</DialogTitle>
                   </DialogHeader>
-                  <Command>
+                  <Command shouldFilter={false}>
                     <CommandInput
                       placeholder="Search products..."
                       value={searchTerm}
@@ -321,14 +347,10 @@ export default function CreatePurchase() {
                     />
                     <CommandList>
                       <CommandEmpty>
-                        {productsLoading ? "Loading products..." : "No products found."}
+                        {productsLoading || searchingProducts || searchTerm.trim() !== debouncedSearch ? "Loading products..." : "No products found."}
                       </CommandEmpty>
                       <CommandGroup>
-                        {products
-                          .filter((product: any) =>
-                            !searchTerm ||
-                            (product.name || product.title || '').toLowerCase().includes(searchTerm.toLowerCase())
-                          )
+                        {(debouncedSearch ? searchedProducts || [] : products)
                           .map((product: any) => (
                             <CommandItem
                               key={product._id}

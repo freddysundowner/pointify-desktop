@@ -31,6 +31,7 @@ interface Shop {
   allowOnlineSelling: boolean;
   isRestaurant?: boolean;
   isGuestHouse?: boolean;
+  showbuyingpriceincart?: boolean;
   adminId: string;
   createdAt: string;
   updatedAt: string;
@@ -98,6 +99,7 @@ export default function ShopDetails() {
     production: false,
     isRestaurant: false,
     isGuestHouse: false,
+    showbuyingpriceincart: false,
     // Receipt customization fields
     contact: "",
     paybill_till: "",
@@ -118,7 +120,9 @@ export default function ShopDetails() {
       });
       const data = await response.json();
       console.log('Categories loaded from API:', data);
-      return data;
+      // An error payload ({ error, message }) is not a list; .map() on it
+      // throws during render and the app-level boundary shows "Couldn't finish loading".
+      return Array.isArray(data) ? data : [];
     },
   });
 
@@ -179,6 +183,7 @@ export default function ShopDetails() {
         production: shop.production || false,
         isRestaurant: shop.isRestaurant || false,
         isGuestHouse: (shop as any).isGuestHouse || false,
+        showbuyingpriceincart: (shop as any).showbuyingpriceincart || false,
         contact: shop.contact || "",
         paybill_till: shop.paybill_till || "",
         paybill_account: shop.paybill_account || "",
@@ -311,6 +316,7 @@ export default function ShopDetails() {
     production: data.production,
     isRestaurant: data.isRestaurant,
     isGuestHouse: data.isGuestHouse,
+    showbuyingpriceincart: data.showbuyingpriceincart,
     contact: data.contact,
     paybill_till: data.paybill_till,
     paybill_account: data.paybill_account,
@@ -368,6 +374,7 @@ export default function ShopDetails() {
       production: formData.production,
       isRestaurant: formData.isRestaurant,
       isGuestHouse: formData.isGuestHouse,
+      showbuyingpriceincart: formData.showbuyingpriceincart,
       contact: formData.contact,
       paybill_till: formData.paybill_till,
       paybill_account: formData.paybill_account,
@@ -764,6 +771,7 @@ export default function ShopDetails() {
                       { key: "showpriceonline",       label: "Show Prices Online", desc: "Display prices on online store" },
                       { key: "isRestaurant",          label: "Restaurant Mode",   desc: "POS prints kitchen order tickets; adds a cashier queue for pending orders" },
                       { key: "isGuestHouse",          label: "Guest House Mode",  desc: "Enables room bookings with check-in and check-out" },
+                      { key: "showbuyingpriceincart", label: "Show Buying Price in Cart", desc: "POS cart shows the product's buying price under the unit price" },
                     ].map(({ key, label, desc }) => (
                       <div key={key} className="flex items-center justify-between py-2.5">
                         <div>

@@ -28,6 +28,14 @@ if ('serviceWorker' in navigator) {
         .then((reg) => {
           // Force an immediate update check on every load.
           reg.update().catch(() => {});
+          // An installed PWA is usually resumed from the background rather than
+          // reloaded, so 'load' never fires again and the browser would only
+          // look for a new worker on its own slow schedule. Re-check whenever
+          // the app comes back to the foreground, and periodically while open.
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') reg.update().catch(() => {});
+          });
+          setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
         })
         .catch(() => {});
     });

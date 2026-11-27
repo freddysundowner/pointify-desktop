@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import * as XLSX from "xlsx";
 import { PageHeader } from "@/components/layout/page-header";
 import { ShopFilter } from "@/components/filters/shop-filter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -137,6 +138,7 @@ export default function StockProducts() {
   const [bulkCategoryDialogOpen, setBulkCategoryDialogOpen] = useState(false);
   const [bulkCategoryId, setBulkCategoryId] = useState("");
   const [isBulkAssigning, setIsBulkAssigning] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Note: Adjustment history now uses standalone page instead of dialog
 
@@ -515,6 +517,73 @@ export default function StockProducts() {
     }
   };
 
+  // Export every product in the shop (ignores the on-screen filters and
+  // pagination) to an .xlsx file, paging through the list endpoint.
+  const exportAllProducts = async () => {
+    if (!effectiveShopId) {
+      toast({ title: "No shop selected", description: "Please select a shop first.", variant: "destructive" });
+      return;
+    }
+    setIsExporting(true);
+    try {
+      const pageSize = 200;
+      const all: any[] = [];
+      let pageNo = 1;
+      let pages = 1;
+      do {
+        const params = new URLSearchParams({
+          page: pageNo.toString(),
+          reason: "",
+          date: "",
+          limit: pageSize.toString(),
+          name: "",
+          shop: effectiveShopId,
+          type: "",
+          stockMode: "",
+          sort: "name",
+          productid: "",
+          barcodeid: "",
+          productType: "",
+          useWarehouse: "true",
+          warehouse: shop?.warehouse?.toString() || "false",
+          ...(isAttendant ? {} : { adminid: admin?._id || "" }),
+        });
+        const resp = await apiCall(`/api/v2/products/list?${params.toString()}`, { method: "GET" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const body = await resp.json();
+        const rows = Array.isArray(body?.data) ? body.data : Array.isArray(body?.products) ? body.products : [];
+        all.push(...rows);
+        pages = body?.totalPages || 1;
+        pageNo++;
+      } while (pageNo <= pages);
+
+      if (all.length === 0) {
+        toast({ title: "Nothing to export", description: "No products found for this shop." });
+        return;
+      }
+
+      const canSeeBuying = hasPermission("inventory_view") || hasAttendantPermission("stocks", "view_buying_price");
+      const sheetRows = all.map((p: any) => ({
+        Name: p.name || "",
+        Barcode: p.barcode || "",
+        Category: p.productCategoryId?.name || p.category || "",
+        Type: p.productType === "service" || p.virtual ? "Service" : "Product",
+        Quantity: p.quantity ?? 0,
+        "Reorder Level": p.reorderLevel || 0,
+        ...(canSeeBuying ? { "Buying Price": p.buyingPrice || 0 } : {}),
+        "Selling Price": p.sellingPrice || p.price || 0,
+      }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheetRows), "Products");
+      XLSX.writeFile(wb, `products-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      toast({ title: "Export complete", description: `${all.length} products exported.` });
+    } catch (err: any) {
+      toast({ title: "Export failed", description: err.message || "Could not export products", variant: "destructive" });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const getQuantityStatus = (product: any) => {
     // Services (virtual products) don't have stock status
     if (product.productType === "service" || product.virtual) {
@@ -794,6 +863,12 @@ export default function StockProducts() {
                   Delete All
                 </Button>
               )}
+              {(hasPermission("inventory_view") || hasAttendantPermission("stocks", "view_products")) && (
+                <Button variant="outline" className="h-8 text-sm border-purple-300 text-purple-700 hover:bg-purple-50" onClick={exportAllProducts} disabled={isExporting} data-testid="button-export-products">
+                  <Download className="h-4 w-4 mr-1.5" />
+                  {isExporting ? "Exporting..." : "Export"}
+                </Button>
+              )}
               {(hasPermission("inventory_add") || hasAttendantPermission("stocks", "add_products") || hasAttendantPermission("products", "add")) && (
                 <>
                   <Link href="/stock/import-products">
@@ -968,6 +1043,9 @@ export default function StockProducts() {
                 {selectedIds.length} selected
               </button>
             )}
+            <button onClick={exportAllProducts} disabled={isExporting} className="p-2 rounded-full hover:bg-gray-100 transition-colors disabled:opacity-50" data-testid="button-export-products-mobile" aria-label="Export products">
+              <Download className="h-5 w-5 text-gray-500" />
+            </button>
             {(hasPermission("inventory_add") || hasAttendantPermission("stocks", "add_products") || hasAttendantPermission("products", "add")) && (
               <Link href="/stock/import-products">
                 <button className="p-2 rounded-full hover:bg-gray-100 transition-colors">

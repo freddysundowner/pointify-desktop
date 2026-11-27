@@ -118,6 +118,10 @@ export default function PurchasesList() {
   const primaryShop =
     typeof admin?.primaryShop === "object" ? admin.primaryShop : null;
   const shopId = selectedShopId || (primaryShop as any)?._id;
+  const shopName: string =
+    primaryShop && (!selectedShopId || (primaryShop as any)._id === selectedShopId)
+      ? (primaryShop as any).name || ""
+      : "";
 
   // Get attendant ID properly: for attendants use attendant._id, for admins use admin data
   const attendantId =
@@ -227,7 +231,11 @@ export default function PurchasesList() {
           auth: "admin-first",
         },
       );
-      if (!response.ok) throw new Error("Failed to fetch purchases");
+      if (!response.ok) {
+        const err: any = new Error("Failed to fetch purchases");
+        err.status = response.status;
+        throw err;
+      }
       return response.json();
     },
     // enabled: !!shopId && canViewPurchases,
@@ -501,7 +509,7 @@ export default function PurchasesList() {
     doc.setFontSize(12);
     doc.setFont('helvetica', 'normal');
     doc.text(`Generated: ${currentDate}`, 20, 45);
-    doc.text(`Shop: ${selectedShopId ? 'Shop One' : 'All Shops'}`, 20, 55);
+    doc.text(`Shop: ${selectedShopId ? shopName || 'Selected Shop' : 'All Shops'}`, 20, 55);
     doc.text(`Report Period: ${startDate} to ${endDate}`, 20, 65);
     
     // Summary section
@@ -608,6 +616,8 @@ export default function PurchasesList() {
 
   // Show error state if API is down
   if (error) {
+    const status = (error as any)?.status;
+    const isAuthError = status === 401 || status === 403;
     return (
       <DashboardLayout title="Purchase Reports">
         <div className="p-0 sm:p-4 w-full">
@@ -628,7 +638,7 @@ export default function PurchasesList() {
                     Purchase Reports
                   </h1>
                   <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                    Shop One
+                    {shopName}
                   </p>
                 </div>
               </div>
@@ -639,11 +649,14 @@ export default function PurchasesList() {
             <CardContent className="p-8 text-center">
               <Package className="h-12 w-12 mx-auto mb-4 text-red-400" />
               <h3 className="text-lg font-semibold mb-2">
-                Service Temporarily Unavailable
+                {isAuthError
+                  ? "Session expired"
+                  : "Service Temporarily Unavailable"}
               </h3>
               <p className="text-gray-600 mb-4">
-                The external API is experiencing issues. Please try again in a
-                few moments.
+                {isAuthError
+                  ? "Your session is no longer valid. Please log out and log in again."
+                  : "The external API is experiencing issues. Please try again in a few moments."}
               </p>
               <Button onClick={() => refetch()} variant="outline">
                 <RefreshCw className="mr-2 h-4 w-4" />

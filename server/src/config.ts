@@ -7,11 +7,12 @@ process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 
 import FormData from 'form-data';
 import fs from 'fs';
+import { AsyncLocalStorage } from 'async_hooks';
 import fetchh from 'node-fetch';
 
 // Constants
-export const POINTIFY_API_BASE: string = process.env.POINTIFY_OFFLINE_API_URL || 'https://api.pointifypos.com';
-export const POINTIFY_ONLINE_API_BASE = process.env.POINTIFY_API_URL || 'https://api.pointifypos.com';
+export const POINTIFY_API_BASE: string = process.env.POINTIFY_OFFLINE_API_URL || 'https://dev.pointifypos.com';
+export const POINTIFY_ONLINE_API_BASE = process.env.POINTIFY_API_URL || 'https://dev.pointifypos.com';
 
 // Global API mode setting
 let globalApiMode: 'online' | 'offline' | 'hybrid' = 'online';
@@ -45,8 +46,13 @@ export function getGlobalApiMode(): 'online' | 'offline' | 'hybrid' {
 // a short-lived circuit so subsequent reads skip the doomed online attempt and
 // go straight to the working source. A successful online call (or the cooldown
 // elapsing) closes the circuit again, so it self-heals when the server returns.
-const ONLINE_REQUEST_TIMEOUT_MS = 4000; // online attempt may not hang a page
-const LOCAL_REQUEST_TIMEOUT_MS = 15000; // local source still gets a hard cap
+// When a genuinely different local source exists we fail fast (4s) and fall
+// back to it. When "local" is the SAME host as online there is nothing to fall
+// back to, so a short first attempt only makes slow-but-healthy endpoints
+// (reports, product summaries) run twice — give the single attempt more room.
+const ONLINE_REQUEST_TIMEOUT_MS = POINTIFY_API_BASE !== POINTIFY_ONLINE_API_BASE ? 4000 : 12000;
+const LOCAL_REQUEST_TIMEOUT_MS =
+  POINTIFY_API_BASE !== POINTIFY_ONLINE_API_BASE ? 15000 : 6000; // same-host retry stays short
 const CIRCUIT_OPEN_MS = 30000; // skip online reads for 30s after a failure
 let onlineCircuitOpenUntil = 0;
 
@@ -205,10 +211,27 @@ export async function makeLocalPointifyRequest(
 }
 
 // Smart request with fallback logic using global API mode
+// The incoming request, so upstream calls made without an explicit
+// Authorization header can carry the caller's token (the upstream rejects
+// unauthenticated reads with 401 "Access token required").
+const requestContext = new AsyncLocalStorage<{ headers: Record<string, any> }>();
+export function callerAuthContext(req: any, _res: any, next: () => void) {
+  requestContext.run(req, next);
+}
+const NO_AUTH_ENDPOINTS = /^\/(auth\/(login|register)|attendants\/login)/;
+
 export async function makePointifyRequest(
   endpoint: string,
   options: PointifyRequestOptions = {}
 ): Promise<PointifyResponse> {
+  const callerAuth = requestContext.getStore()?.headers?.authorization;
+  if (
+    callerAuth &&
+    !NO_AUTH_ENDPOINTS.test(endpoint) &&
+    !Object.keys(options.headers || {}).some((k) => k.toLowerCase() === 'authorization')
+  ) {
+    options = { ...options, headers: { ...(options.headers || {}), Authorization: callerAuth } };
+  }
 
   const apiMode = getGlobalApiMode();
   console.log(`🌐 Making request for ${endpoint} using API mode: ${apiMode}`);
@@ -253,6 +276,11 @@ export async function makePointifyRequest(
         // reads skip it for a cooldown instead of each paying this failure.
         tripOnlineCircuit();
         console.log(`🌐 Online API error for ${endpoint}, using graceful fallback... ${onlineError}`);
+        // Same host and it timed out: retrying it would just wait again
+        // (this was the 4s + 15s = 19s stall). Fail fast instead.
+        if (!hasDistinctLocalSource && (onlineError as any)?.name === 'AbortError') {
+          return gracefulFallback(endpoint);
+        }
         try {
           return await makeLocalPointifyRequest(endpoint, options);
         } catch (localError) {

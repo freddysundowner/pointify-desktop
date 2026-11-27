@@ -24,6 +24,13 @@ async function fetchLocalCategories() {
   }
 }
 
+// Forward the caller's bearer token upstream; the upstream rejects
+// unauthenticated shop reads ("Access token required").
+const authHeaders = (req: any): Record<string, string> => {
+  const token = extractToken(req);
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
 export function registerShopRoutes(app: Express) {
   // Add missing shopcategories endpoint for local storage
   app.post("/api/shopcategories", async (req, res) => {
@@ -99,6 +106,7 @@ export function registerShopRoutes(app: Express) {
       try {
         const localCategories = await makePointifyRequest("/shopcategories", {
           method: "GET",
+          headers: authHeaders(req),
         });
         
         if (Array.isArray(localCategories) && localCategories.length > 0) {
@@ -114,6 +122,7 @@ export function registerShopRoutes(app: Express) {
         console.log("Fetching shop categories via smart routing...");
         const categories = await makePointifyRequest("/shop/category", {
           method: "GET",
+          headers: authHeaders(req),
         });
         
         if (categories) {
@@ -147,6 +156,7 @@ export function registerShopRoutes(app: Express) {
       
       const response = await makePointifyRequest(`/shop/${id}`, {
         method: "GET",
+        headers: authHeaders(req),
       });
 
       // A valid shop is a single object with an _id. If the upstream failed and
@@ -192,6 +202,7 @@ export function registerShopRoutes(app: Express) {
 
       const response = await makePointifyRequest(`/shop/${id}`, {
         method: "PUT",
+        headers: authHeaders(req),
         body: JSON.stringify(req.body),
       });
 

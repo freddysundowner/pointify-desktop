@@ -4,7 +4,7 @@ import { operationalToggleUpdate, isMpesaSettingsUpdate, mergeSavedShop } from "
 describe("shop setting saves", () => {
   it.each([
     "allownegativeselling", "trackbatches", "useWarehouse", "allowOnlineSelling",
-    "showstockonline", "showpriceonline", "isRestaurant", "isGuestHouse",
+    "showstockonline", "showpriceonline", "isRestaurant", "isGuestHouse", "showbuyingpriceincart",
   ])("only sends the changed %s switch, without M-Pesa details", key => {
     for (const checked of [true, false]) {
       const update = operationalToggleUpdate(key, checked);

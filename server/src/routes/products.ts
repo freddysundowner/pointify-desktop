@@ -1,12 +1,10 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makePointifyRequest, POINTIFY_ONLINE_API_BASE } from "../config.js";
 import multer from "multer";
-import path from "path";
-import { uploadProductImageBuffer } from "../firebase.js";
 
-// Product images are uploaded to Firebase Storage (see ../firebase.ts) so
-// they persist reliably regardless of which server instance is running.
-// Files are held in memory only long enough to forward them to Storage.
+// Product images are stored by the Pointify API itself (under a per-shop
+// folder, named after the product id). Files are held in memory only long
+// enough to forward them upstream.
 const productImageUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
@@ -472,9 +470,10 @@ export function registerProductRoutes(app: Express) {
     }
   });
 
-  // Upload / replace a product's image. Stores the file locally and forwards
-  // the resulting URL to the upstream Pointify API's "images" field (the same
-  // contract the legacy mobile app used: PUT /product/:id { images: [url] }).
+  // Upload / replace a product's image. Forwards the file to the Pointify API
+  // (POST /product/image/:id), which stores it at
+  // uploads/shops/<shopId>/<productId>.<ext> and saves the URL on the product,
+  // so deleting the product or shop also deletes the file.
   app.post(
     "/api/product/:id/image",
     productImageUpload.single("image"),
@@ -487,55 +486,36 @@ export function registerProductRoutes(app: Express) {
             .json({ error: "Authorization token required" });
         }
 
-        const { id } = req.params;
         const file = (req as any).file;
         if (!file) {
           return res.status(400).json({ error: "No image file uploaded" });
         }
 
-        const ext = path.extname(file.originalname) || ".jpg";
-        const filename = `${id}-${Date.now()}${ext}`;
-        const imageUrl = await uploadProductImageBuffer(
-          file.buffer,
-          filename,
-          file.mimetype,
+        const form = new FormData();
+        form.append(
+          "image",
+          new Blob([file.buffer], { type: file.mimetype }),
+          file.originalname,
         );
-
-        // Matches the legacy mobile app's contract: a dedicated endpoint for
-        // updating just the product's images, distinct from the general
-        // PUT /product/:id update (which requires the full product payload).
-        const data = await makePointifyRequest(`/product/images/${id}`, {
-          method: "PUT",
-          headers: { Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ images: [imageUrl] }),
-        });
-
-        res.json({ url: imageUrl, product: data });
-      } catch (error) {
-        // Firebase/GCS errors carry the useful detail in .message/.code/.errors,
-        // not in the error object's own enumerable props — log those explicitly
-        // or a bare console.error(error) prints an unhelpful [Object] / stack-only line.
-        const e = error as any;
-        console.error("Product image upload failed:", {
-          message: e?.message,
-          code: e?.code,
-          errors: e?.errors,
-          responseBody: e?.responseBody,
-          status: e?.status,
-          stack: e?.stack,
-        });
-        const status = (error as any).status || 500;
-        const responseBody = (error as any).responseBody;
-
-        if (responseBody) {
-          try {
-            res.status(status).json(JSON.parse(responseBody));
-          } catch {
-            res.status(status).json({ error: "Failed to upload product image" });
-          }
-        } else {
-          res.status(500).json({ error: "Failed to upload product image" });
+        const upstream = await fetch(
+          `${POINTIFY_ONLINE_API_BASE}/product/image/${encodeURIComponent(req.params.id)}`,
+          {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            body: form,
+          },
+        );
+        const body = await upstream.json().catch(() => ({}));
+        if (!upstream.ok) {
+          console.error("Product image upload failed:", upstream.status, body);
+          return res
+            .status(upstream.status)
+            .json({ error: body?.message || "Failed to upload product image" });
         }
+        res.json({ url: body.url, product: body.data });
+      } catch (error) {
+        console.error("Product image upload failed:", error);
+        res.status(500).json({ error: "Failed to upload product image" });
       }
     },
   );

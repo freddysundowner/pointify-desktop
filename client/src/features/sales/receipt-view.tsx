@@ -51,11 +51,13 @@ export default function ReceiptView() {
       try {
         const response = await rawApiFetch(`/api/sales/single/receipt/${saleId}`, {
           method: "GET",
-          headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
+          auth: "attendant-first",
           credentials: "include",
         });
         if (!response.ok) throw new Error("Failed to fetch sale data");
         const data = await response.json();
+        // An error body ({ error, message }) is not a sale; don't render it as an empty receipt.
+        if (!data || !data._id) throw new Error(data?.error || "Failed to fetch sale data");
         setSale(data);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to fetch sale data");

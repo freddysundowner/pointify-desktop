@@ -1,0 +1,26 @@
+    BLESSED kitchware shop B
+         Nakuru, Kenya
+         SALES RECEIPT
+-------------------------------
+Receipt #: REC868266
+Date: May 12, 2026, 12:11 PM
+Customer: Walk-in
+Attendant: dan
+-------------------------------
+test
+ srn: 
+  1 x KES 3.00 = KES3.00
+-------------------------------
+Subtotal:      KES3.00
+Tax:           KES0.00
+TOTAL:         KES3.00
+
+Payment Method: cash
+
+  Thank you for your business!
+      Visit us again soon
+
+
+
+
+i
