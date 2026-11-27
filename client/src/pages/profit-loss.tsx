@@ -154,9 +154,9 @@ export default function ProfitLossPage() {
         />
 
         {/* Filters */}
-        <Card className="shadow-lg border-0">
-          <CardHeader className="py-2 px-3 bg-gradient-to-r from-blue-50 to-purple-50 border-b">
-            <CardTitle className="text-sm flex items-center gap-2 text-blue-800">
+        <Card>
+          <CardHeader className="py-2 px-3 bg-white border-b">
+            <CardTitle className="text-sm flex items-center gap-2 text-ink">
               <CalendarDays className="h-4 w-4" />
               Filters
             </CardTitle>
@@ -239,7 +239,7 @@ export default function ProfitLossPage() {
           <>
             {/* Key Metrics Summary */}
             <div className="grid gap-2 sm:gap-4 grid-cols-2 lg:grid-cols-4">
-              <Card className="shadow-lg border-0">
+              <Card>
                 <CardContent className="p-3 sm:p-5">
                   <div className="flex items-center justify-between">
                     <div>
@@ -255,7 +255,7 @@ export default function ProfitLossPage() {
                 </CardContent>
               </Card>
 
-              <Card className="shadow-lg border-0">
+              <Card>
                 <CardContent className="p-3 sm:p-5">
                   <div className="flex items-center justify-between">
                     <div>
@@ -274,7 +274,7 @@ export default function ProfitLossPage() {
                 </CardContent>
               </Card>
 
-              <Card className="shadow-lg border-0">
+              <Card>
                 <CardContent className="p-3 sm:p-5">
                   <div className="flex items-center justify-between">
                     <div>
@@ -290,7 +290,7 @@ export default function ProfitLossPage() {
                 </CardContent>
               </Card>
 
-              <Card className="shadow-lg border-0">
+              <Card>
                 <CardContent className="p-3 sm:p-5">
                   <div className="flex items-center justify-between">
                     <div>
@@ -310,9 +310,9 @@ export default function ProfitLossPage() {
             {/* Detailed Breakdown */}
             <div className="grid gap-3 lg:grid-cols-2">
               {/* Revenue Breakdown */}
-              <Card className="shadow-lg border-0">
-                <CardHeader className="bg-gradient-to-r from-green-50 to-blue-50 border-b">
-                  <CardTitle className="flex items-center gap-2 text-green-800">
+              <Card>
+                <CardHeader className="bg-white border-b">
+                  <CardTitle className="flex items-center gap-2 text-ink">
                     <DollarSign className="h-5 w-5" />
                     Revenue Breakdown
                   </CardTitle>
@@ -344,9 +344,9 @@ export default function ProfitLossPage() {
               </Card>
 
               {/* Cost Breakdown */}
-              <Card className="shadow-lg border-0">
-                <CardHeader className="bg-gradient-to-r from-orange-50 to-red-50 border-b">
-                  <CardTitle className="flex items-center gap-2 text-orange-800">
+              <Card>
+                <CardHeader className="bg-white border-b">
+                  <CardTitle className="flex items-center gap-2 text-ink">
                     <Receipt className="h-5 w-5" />
                     Cost Breakdown
                   </CardTitle>
@@ -384,9 +384,9 @@ export default function ProfitLossPage() {
             </div>
 
             {/* Profit Analysis */}
-            <Card className="shadow-lg border-0">
-              <CardHeader className="bg-gradient-to-r from-purple-50 to-blue-50 border-b">
-                <CardTitle className="flex items-center gap-2 text-purple-800">
+            <Card>
+              <CardHeader className="bg-white border-b">
+                <CardTitle className="flex items-center gap-2 text-ink">
                   <Calculator className="h-5 w-5" />
                   Profit Analysis
                 </CardTitle>

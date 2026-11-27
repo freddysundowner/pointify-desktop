@@ -69,9 +69,11 @@ export function PwaInstallWidget() {
   const onAuth = /^\/($|login|business-login|signup|onboarding|forgot-password|reset-password|attendant\/login)/.test(location);
   if (installed || dismissed || onTill || onAuth) return null;
 
+  // On phones/tablets sit above the bottom tab bar instead of covering it.
+  const narrow = typeof window !== "undefined" && window.innerWidth < 1024;
   const btnBase: React.CSSProperties = {
     position: "fixed",
-    bottom: "24px",
+    bottom: narrow ? "calc(76px + env(safe-area-inset-bottom))" : "24px",
     right: "16px",
     zIndex: 9999,
     display: "flex",

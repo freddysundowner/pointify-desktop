@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthShell, AuthHeading } from "@/components/brand/auth-shell";
 import { ArrowLeft, Eye, EyeOff, Lock, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { API_ENDPOINTS, apiCall } from "@/lib/api-config";
@@ -98,33 +98,17 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-white flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        {/* Back Button */}
-        <Button
-          variant="ghost"
-          onClick={() => setLocation("/forgot-password")}
-          className="mb-6 text-gray-600 hover:text-purple-600"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to password reset
-        </Button>
-
-        {/* Reset Password Card */}
-        <Card className="shadow-lg border-0">
-          <CardHeader className="text-center space-y-4">
-            <div className="mx-auto w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center">
-              <Lock className="w-8 h-8 text-purple-600" />
-            </div>
-            <div>
-              <CardTitle className="text-2xl font-bold text-gray-900">Set New Password</CardTitle>
-              <CardDescription className="text-gray-600 mt-2">
-                Create a strong password for your ReggyPOS account
-              </CardDescription>
-            </div>
-          </CardHeader>
-
-          <CardContent>
+    <AuthShell>
+      <div className="p-8">
+        <button onClick={() => setLocation("/forgot-password")} className="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-purple-700">
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back
+        </button>
+        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-50">
+          <Lock className="h-6 w-6 text-purple-600" />
+        </div>
+        <AuthHeading title={"Set a new password"} subtitle={"Choose a strong password for your ReggyPOS account."} />
+          <div>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="password">New Password</Label>
@@ -228,16 +212,8 @@ export default function ResetPassword() {
                 </Button>
               </p>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Footer */}
-        <div className="mt-8 text-center">
-          <p className="text-xs text-gray-400">
-            © 2026 ReggyPOS. All rights reserved.
-          </p>
-        </div>
+          </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }

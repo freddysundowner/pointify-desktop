@@ -182,7 +182,7 @@ function AttendantLoginContent() {
   };
 
   return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "linear-gradient(160deg,#5733c7 0%,#6842e3 40%,#7c5cf2 100%)", paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "linear-gradient(160deg,#2d1d6b 0%,#151230 55%,#100e22 100%)", paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div style={{ padding: "56px 20px 32px", display: "flex", flexDirection: "column", alignItems: "center", position: "relative" }}>
         <button onClick={() => setLocation("/login")} style={{ position: "absolute", top: 56, left: 20, width: 36, height: 36, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
           <ArrowLeft style={{ width: 18, height: 18, color: "white" }} />
@@ -199,7 +199,7 @@ function AttendantLoginContent() {
             <label style={labelStyle} htmlFor="uniqueDigits">Staff PIN</label>
             <div style={{ position: "relative" }}>
               <User style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", width: 18, height: 18, color: "#9ca3af" }} />
-              <input id="uniqueDigits" type="text" placeholder="Enter your 5-digit PIN" value={formData.uniqueDigits} onChange={e => setFormData(p => ({ ...p, uniqueDigits: e.target.value }))} style={inputStyle} autoComplete="username"
+              <input id="uniqueDigits" type="text" placeholder="Enter your 5-digit PIN" inputMode="numeric" value={formData.uniqueDigits} onChange={e => setFormData(p => ({ ...p, uniqueDigits: e.target.value }))} style={inputStyle} autoComplete="username"
                 onFocus={e => (e.currentTarget.style.borderColor = "#6842e3")}
                 onBlur={e => (e.currentTarget.style.borderColor = "#e5e7eb")} />
             </div>
@@ -242,7 +242,7 @@ function AttendantLoginContent() {
 export default function AttendantLogin() {
   return (
     <Suspense fallback={
-      <div style={{ minHeight: "100dvh", background: "linear-gradient(160deg,#5733c7,#6842e3)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ minHeight: "100dvh", background: "linear-gradient(160deg,#2d1d6b 0%,#151230 55%,#100e22 100%)", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ width: 36, height: 36, border: "3px solid rgba(255,255,255,0.3)", borderTopColor: "white", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
       </div>
     }>

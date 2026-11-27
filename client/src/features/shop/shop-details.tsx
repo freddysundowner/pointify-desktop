@@ -886,7 +886,7 @@ export default function ShopDetails() {
                 <CardHeader className="pb-2 pt-3 px-4">
                   <div className="flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-red-500" />
-                    <CardTitle className="text-sm font-semibold text-red-700 uppercase tracking-wide">Danger Zone</CardTitle>
+                    <CardTitle className="text-sm font-semibold text-ink uppercase tracking-wide">Danger Zone</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="px-4 pb-4 space-y-2">

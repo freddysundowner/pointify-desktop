@@ -71,6 +71,18 @@ interface ProductGridProps {
 
 
 
+/** Quick cash buttons: the exact amount, then the next round amounts above it. */
+function cashPresets(total: number): number[] {
+  const exact = Math.round(total * 100) / 100;
+  const out = [exact];
+  for (const step of [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 50000]) {
+    const v = Math.ceil(total / step) * step;
+    if (v > exact + 0.001 && !out.includes(v)) out.push(v);
+    if (out.length === 4) break;
+  }
+  return out;
+}
+
 // Soft colour per product name, so tiles without photos are easy to tell apart.
 const TILE_COLORS = [
   "bg-violet-100 text-violet-700", "bg-sky-100 text-sky-700", "bg-emerald-100 text-emerald-700",
@@ -599,12 +611,7 @@ export default function ProductGrid({
         // 1/2/3/4 → select cash preset
         if (selectedPaymentMethod === "cash" && ["1","2","3","4"].includes(e.key) && !inInput) {
           e.preventDefault();
-          const presets = [
-            Math.ceil(grandTotal / 50) * 50,
-            Math.ceil(grandTotal / 100) * 100,
-            Math.ceil(grandTotal / 500) * 500,
-            Math.ceil(grandTotal / 1000) * 1000,
-          ].filter((v, i, arr) => arr.indexOf(v) === i && v >= grandTotal - 0.01).slice(0, 4);
+          const presets = cashPresets(grandTotal);
           const idx = parseInt(e.key) - 1;
           if (presets[idx] !== undefined) setCashReceived(String(presets[idx]));
           return;
@@ -3055,6 +3062,21 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
                   <p className="text-sm text-gray-500">Loading...</p>
                 </div>
+              ) : viewMode === 'grid' && products.length === 0 && !searchQuery ? (
+                /* Empty shop: nothing to sell yet */
+                <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-center">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-50">
+                    <Package className="h-8 w-8 text-purple-500" />
+                  </div>
+                  <p className="text-base font-bold text-ink">No products in this shop yet</p>
+                  <p className="mt-1 max-w-xs text-sm text-ink-500">Add your first products and they'll show up here as tiles.</p>
+                  <a
+                    href={window.location.pathname.startsWith('/attendant') ? '/attendant/stock/add-product' : '/stock/add-product'}
+                    className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-purple-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-purple-700"
+                  >
+                    <Plus className="h-4 w-4" /> Add products
+                  </a>
+                </div>
               ) : viewMode === 'grid' ? (
                 /* Grid View - Restaurant Style Cards */
                 <div className={`grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5 lg:gap-3.5 ${cartItems.length > 0 ? 'pb-28' : 'pb-4'} lg:pb-4`}>
@@ -3324,7 +3346,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
 
             {/* Header */}
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-purple-600">Payment</h2>
+              <h2 className="text-lg font-extrabold text-ink">Take payment</h2>
               <button
                 onClick={resetPaymentDialog}
                 className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
@@ -3334,9 +3356,15 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
             </div>
 
             {/* Total */}
-            <div className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-2">
-              <span className="text-sm font-semibold text-gray-600">Total Amount:</span>
-              <span className="text-xl font-extrabold text-purple-600">{currencyCode()} {grandTotal.toFixed(2)}</span>
+            <div className="flex items-end justify-between rounded-2xl bg-ink-950 px-5 py-4 text-white">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/50">Amount due</div>
+                <div className="text-xs text-white/50">{cartItems.length} {cartItems.length === 1 ? "item" : "items"}</div>
+              </div>
+              <div className="text-3xl font-extrabold tabular-nums">
+                <span className="mr-1.5 text-base font-semibold text-white/50">{currencyCode()}</span>
+                {grandTotal.toFixed(2)}
+              </div>
             </div>
 
             {showCardInterface ? (
@@ -3370,8 +3398,8 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
               <>
                 {/* Payment method pills */}
                 <div className="space-y-1.5">
-                  <p className="text-xs font-medium text-gray-500">Select Payment Method:</p>
-                  <div className="flex flex-wrap gap-2">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">Payment method</p>
+                  <div className="grid grid-cols-4 gap-2">
                     {[
                       { id: "cash",   label: "Cash",   shortcut: "C", icon: <Banknote className="h-4 w-4" /> },
                       { id: "wallet", label: "Wallet", shortcut: "W", icon: <Wallet className="h-4 w-4" /> },
@@ -3392,14 +3420,15 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                           disabled={disabledOffline}
                           title={disabledOffline ? "M-Pesa is unavailable while offline" : undefined}
                           data-testid={`button-payment-${id}`}
-                          className={`flex items-center gap-1.5 px-4 py-2 rounded-full border text-sm font-medium transition-all ${
+                          className={`relative flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3 text-xs font-bold transition-all active:scale-95 [&_svg]:h-5 [&_svg]:w-5 ${
                             disabledOffline
-                              ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
+                              ? "bg-ink-50 border-ink-100 text-ink-300 cursor-not-allowed"
                               : selected
-                              ? accent ? "bg-orange-500 border-orange-500 text-white" : "bg-purple-600 border-purple-600 text-white"
-                              : "bg-white border-gray-300 text-gray-600 hover:border-gray-400"
+                              ? accent ? "bg-amber-50 border-amber-500 text-amber-700" : "bg-purple-50 border-purple-600 text-purple-700"
+                              : "bg-white border-ink-100 text-ink-600 hover:border-purple-300"
                           }`}
                         >
+                          <span aria-hidden="true" className="absolute right-1.5 top-1 text-[9px] font-semibold text-ink-300">{shortcut}</span>
                           {icon}{label}
                         </button>
                       );
@@ -3430,15 +3459,8 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                       />
                     </div>
                     <div className="flex gap-2">
-                      {[
-                        Math.ceil(grandTotal / 50) * 50,
-                        Math.ceil(grandTotal / 100) * 100,
-                        Math.ceil(grandTotal / 500) * 500,
-                        Math.ceil(grandTotal / 1000) * 1000,
-                      ]
-                        .filter((v, i, arr) => arr.indexOf(v) === i && v >= grandTotal - 0.01)
-                        .slice(0, 4)
-                        .map((amount) => (
+                      {cashPresets(grandTotal)
+                        .map((amount, i) => (
                           <button
                             key={amount}
                             type="button"
@@ -3449,7 +3471,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                                 : "border-gray-200 bg-white text-gray-600 hover:border-purple-300"
                             }`}
                           >
-                            {amount}
+                            {i === 0 ? `Exact ${amount.toFixed(2)}` : amount}
                           </button>
                         ))}
                     </div>

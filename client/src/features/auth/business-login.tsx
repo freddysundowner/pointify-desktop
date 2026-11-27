@@ -97,7 +97,7 @@ export default function BusinessLogin() {
   };
 
   return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "linear-gradient(160deg,#5733c7 0%,#6842e3 40%,#7c5cf2 100%)", paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "linear-gradient(160deg,#2d1d6b 0%,#151230 55%,#100e22 100%)", paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div style={{ padding: "56px 20px 32px", display: "flex", flexDirection: "column", alignItems: "center", position: "relative" }}>
         <button onClick={() => setLocation("/login")} style={{ position: "absolute", top: 56, left: 20, width: 36, height: 36, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
           <ArrowLeft style={{ width: 18, height: 18, color: "white" }} />

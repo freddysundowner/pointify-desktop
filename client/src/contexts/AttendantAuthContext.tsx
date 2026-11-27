@@ -76,7 +76,7 @@ export const AttendantAuthProvider = ({ children }: AttendantAuthProviderProps) 
           status: parsedData.status || 'active',
           shopData: JSON.parse(storedShopData || '{}')
         };
-        dispatch(setCurrency(storedShopData?.currency || 'KES'));
+        dispatch(setCurrency(attendantData.shopData?.currency || 'KES'));
         dispatch(setAttendant({ attendant: attendantData, token: storedToken, shopData: JSON.parse(storedShopData || '{}') }));
         // Restore a previously-locked screen so refreshing the page (or the
         // OS suspending/resuming the tablet) doesn't silently drop the lock.
@@ -99,6 +99,7 @@ export const AttendantAuthProvider = ({ children }: AttendantAuthProviderProps) 
     // (Offline IndexedDB data is already isolated per identity by
     // offline-storage's per-scope databases.)
     queryClient.clear();
+    dispatch(setCurrency(shopData?.currency || (attendantData as any)?.shopData?.currency || 'KES'));
     dispatch(setAttendant({ attendant: attendantData, token: authToken,shopData }));
     localStorage.setItem('attendantData', JSON.stringify(attendantData));
     localStorage.setItem('shopData', JSON.stringify(shopData));

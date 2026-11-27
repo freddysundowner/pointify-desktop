@@ -141,6 +141,20 @@ export default function BusinessDashboard() {
   });
 
   // Fetch recent sales data for homepage - limited to 20 records
+  // Number of sales today (one row requested; the API returns the total count).
+  const { data: todaySalesCount } = useQuery({
+    queryKey: [`/api/sales/filter/count`, effectiveShopId, today, selectedAttendantId],
+    queryFn: async () => {
+      const params = new URLSearchParams({ shopId: effectiveShopId || "", start: today, end: today, limit: "1", page: "1" });
+      if (selectedAttendantId && selectedAttendantId !== "all") params.append("attendantId", selectedAttendantId);
+      const response = await apiCall(`/api/sales/filter?${params.toString()}`, { method: "GET" });
+      const json = await response.json();
+      return Number(json?.count ?? (Array.isArray(json?.data) ? json.data.length : 0)) || 0;
+    },
+    enabled: !!admin?._id && !!effectiveShopId,
+    staleTime: 60 * 1000,
+  });
+
   const { data: salesData, isLoading: isSalesLoading, refetch: refetchSalesData } = useQuery({
     queryKey: [`/api/sales/filter`, effectiveShopId, today, selectedAttendantId],
     queryFn: async () => {
@@ -322,7 +336,7 @@ export default function BusinessDashboard() {
     sales: netProfitData?.totalProfitAndSalesValue?.totalSales || 0,
     profit: netProfitData?.totalProfitAndSalesValue?.totalProfit || 0,
     expenses: netProfitData?.totalExpenses?.totalExpenses || 0,
-    transactions: 0, // Would need separate endpoint for transaction count
+    transactions: todaySalesCount ?? 0,
     customers: 0 // Would need separate endpoint for customer count
   };
 
@@ -645,13 +659,13 @@ export default function BusinessDashboard() {
           
           {/* Recent Sales Table - Left Side (2/3 width) */}
           <div className="lg:col-span-2">
-            <Card className="shadow-lg border-0">
-              <CardHeader className="bg-gradient-to-r from-blue-50 to-purple-50 border-b">
-                <CardTitle className="flex items-center gap-2 text-blue-800">
+            <Card>
+              <CardHeader className="bg-white border-b">
+                <CardTitle className="flex items-center gap-2 text-ink">
                   <ShoppingCart className="h-5 w-5" />
                   Recent Sales
                 </CardTitle>
-                <CardDescription className="text-blue-600">Latest transactions and sales activity</CardDescription>
+                <CardDescription className="text-ink-500">Latest transactions and sales activity</CardDescription>
               </CardHeader>
               <CardContent className="p-2 sm:p-4">
                 {/* Sales Table */}
@@ -745,7 +759,7 @@ export default function BusinessDashboard() {
                 {!isSubscriptionExpired && (
                   <div className="mt-6">
                     <Link href="/sales">
-                      <Button variant="outline" className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white border-0 hover:from-blue-600 hover:to-purple-600">
+                      <Button variant="outline" className="w-full">
                         <Eye className="h-4 w-4 mr-2" />
                         View All Sales
                       </Button>
@@ -758,13 +772,13 @@ export default function BusinessDashboard() {
 
           {/* Stock Alerts - Right Side (1/3 width) */}
           <div className="lg:col-span-1">
-            <Card className="shadow-lg border-0">
-              <CardHeader className="bg-gradient-to-r from-orange-50 to-red-50 border-b pb-3">
-                <CardTitle className="flex items-center gap-2 text-orange-800 text-lg">
+            <Card>
+              <CardHeader className="bg-white border-b pb-3">
+                <CardTitle className="flex items-center gap-2 text-ink text-lg">
                   <AlertTriangle className="h-4 w-4" />
                   Stock Alerts
                 </CardTitle>
-                <CardDescription className="text-orange-600 text-sm">Critical inventory status</CardDescription>
+                <CardDescription className="text-ink-500 text-sm">Critical inventory status</CardDescription>
               </CardHeader>
               <CardContent className="p-4">
                 <div className="space-y-3">
@@ -787,7 +801,7 @@ export default function BusinessDashboard() {
                 {!isSubscriptionExpired && (
                   <div className="mt-4">
                     <Link href="/stock?filter=alerts">
-                      <Button variant="outline" className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white border-0 hover:from-orange-600 hover:to-red-600 text-sm">
+                      <Button variant="outline" className="w-full  text-sm">
                         <AlertTriangle className="h-3 w-3 mr-2" />
                         View All Alerts
                       </Button>
@@ -802,9 +816,9 @@ export default function BusinessDashboard() {
 
         {/* Overdue Customers - Full Width Section */}
         <div className="w-full">
-          <Card className="shadow-lg border-0">
-            <CardHeader className="bg-gradient-to-r from-red-50 to-pink-50 border-b pb-3">
-              <CardTitle className="flex items-center gap-2 text-red-800 text-lg">
+          <Card>
+            <CardHeader className="bg-white border-b pb-3">
+              <CardTitle className="flex items-center gap-2 text-ink text-lg">
                 <Clock className="h-4 w-4" />
                 Overdue Customers
                 {overdueCustomersData?.totalOverdueCustomers > 0 && (
@@ -813,7 +827,7 @@ export default function BusinessDashboard() {
                   </Badge>
                 )}
               </CardTitle>
-              <CardDescription className="text-red-600 text-sm">
+              <CardDescription className="text-ink-500 text-sm">
                 {overdueCustomersData?.totalOverdueCustomers > 0 
                   ? `${overdueCustomersData.totalOverdueCustomers} customers with overdue payments`
                   : 'No overdue customers'
@@ -869,7 +883,7 @@ export default function BusinessDashboard() {
                   {!isSubscriptionExpired && (
                     <div className="mt-6">
                       <Link href="/customers">
-                        <Button variant="outline" className="bg-gradient-to-r from-red-500 to-pink-500 text-white border-0 hover:from-red-600 hover:to-pink-600">
+                        <Button variant="outline" className="">
                           <Clock className="h-4 w-4 mr-2" />
                           View All Customers
                         </Button>

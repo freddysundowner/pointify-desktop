@@ -54,11 +54,11 @@ export default function Login() {
   }
 
   return (
-    <div style={{ minHeight: "100dvh", background: "linear-gradient(160deg,#5733c7 0%,#6842e3 50%,#7c5cf2 100%)", display: "flex", flexDirection: "column", paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <div style={{ minHeight: "100dvh", background: "linear-gradient(160deg,#2d1d6b 0%,#151230 55%,#100e22 100%)", display: "flex", flexDirection: "column", paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "48px 32px 24px" }}>
         <BrandMark className="mb-5 h-20 w-20 drop-shadow-xl" />
         <h1 style={{ margin: 0, fontSize: 36, fontWeight: 800, color: "white", letterSpacing: -0.5, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>ReggyPOS</h1>
-        <p style={{ margin: "8px 0 0", fontSize: 15, color: "rgba(255,255,255,0.75)", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>An enterprise at your hand.</p>
+        <p style={{ margin: "8px 0 0", fontSize: 15, color: "rgba(255,255,255,0.75)", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>Point of sale for your shop</p>
       </div>
       <div style={{ padding: "0 24px 32px", display: "flex", flexDirection: "column", gap: 12 }}>
         <button
