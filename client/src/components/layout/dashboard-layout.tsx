@@ -21,6 +21,19 @@ interface DashboardLayoutProps {
   isDashboard?: boolean;
 }
 
+const SIDEBAR_STATE_KEY = "reggypos-sidebar-groups";
+
+// Pages that live inside a menu group without being one of its links.
+const GROUP_EXTRA_PREFIXES: Record<string, string[]> = {
+  transactions: ["/sales", "/receipt", "/returns", "/orders", "/pending-orders"],
+};
+
+/** True when `path` is one of the group's pages or nested under one of them. */
+function groupOwnsRoute(group: { key: string; items: { href: string }[] }, path: string): boolean {
+  const prefixes = [...group.items.map((i) => i.href), ...(GROUP_EXTRA_PREFIXES[group.key] || [])];
+  return prefixes.some((href) => href && href !== "/" && (path === href || path.startsWith(href + "/")));
+}
+
 export default function DashboardLayout({ children, title, isDashboard = false }: DashboardLayoutProps) {
   const [location, setLocation] = useLocation();
   const { admin, logout } = useAuth();
@@ -28,12 +41,14 @@ export default function DashboardLayout({ children, title, isDashboard = false }
   const { toast } = useToast();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [expandedMenus, setExpandedMenus] = useState<Record<string, boolean>>(() => {
-    // Auto-expand whichever group owns the current route on first render
-    const initial: Record<string, boolean> = {};
+    // Remembered open/closed groups (Sales & Orders open by default), plus
+    // whichever group owns the current page.
+    let initial: Record<string, boolean> = { transactions: true };
+    try {
+      initial = { ...initial, ...JSON.parse(localStorage.getItem(SIDEBAR_STATE_KEY) || "{}") };
+    } catch { /* ignore */ }
     for (const group of getMenuGroups(false)) {
-      if (group.items.some(item => item.href === window.location.pathname)) {
-        initial[group.key] = true;
-      }
+      if (groupOwnsRoute(group, window.location.pathname)) initial[group.key] = true;
     }
     return initial;
   });
@@ -46,16 +61,22 @@ export default function DashboardLayout({ children, title, isDashboard = false }
   // Once shop flags load, auto-expand any conditional group (e.g. Room
   // Bookings) that owns the current route — the first-render pass above
   // runs before shop data exists, so those groups are missed there.
+  // Keep the group that owns the current page open (also for nested pages
+  // such as a receipt or a sale edit inside Sales & Orders).
   useEffect(() => {
     for (const group of getMenuGroups(false, isRestaurantShop, isGuestHouseShop)) {
-      if (group.items.some(item => item.href === location)) {
+      if (groupOwnsRoute(group, location)) {
         setExpandedMenus(prev => (prev[group.key] ? prev : { ...prev, [group.key]: true }));
       }
     }
-    // Only when the flags load — not on every navigation, so a group the
-    // user collapsed manually stays collapsed while they browse.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isRestaurantShop, isGuestHouseShop]);
+  }, [location, isRestaurantShop, isGuestHouseShop]);
+
+  // Remember open/closed groups between pages.
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_STATE_KEY, JSON.stringify(expandedMenus));
+    } catch { /* ignore */ }
+  }, [expandedMenus]);
 
   // Check if current route is an attendant route
   const isAttendantRoute = location.startsWith('/attendant/');
