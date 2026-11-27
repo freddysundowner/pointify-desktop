@@ -112,7 +112,7 @@ app.use((req, res, next) => {
   }
 
 
-  const port = parseInt(process.env.PORT || '3000', 10);
+  const port = parseInt(process.env.PORT || '3001', 10);
   app.listen(port, process.env.HOST || '0.0.0.0', () => {
     console.log(`✅ ReggyPOS server running on http://localhost:${port}`);
   });
