@@ -1,3 +1,0 @@
-Test Print
-Printer: xpprinter
-Date: 8/7/2025, 12:42:36 PM

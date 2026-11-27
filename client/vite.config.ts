@@ -12,7 +12,7 @@ function swCacheBustPlugin(): Plugin {
     closeBundle() {
       const swPath = path.resolve(__dirname, 'dist/sw.js');
       if (!fs.existsSync(swPath)) return;
-      const version = `pointify-shell-${Date.now()}`;
+      const version = `reggypos-shell-${Date.now()}`;
       const content = fs.readFileSync(swPath, 'utf-8').replace(/__CACHE_VERSION__/g, version);
       fs.writeFileSync(swPath, content);
     },

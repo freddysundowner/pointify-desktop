@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 export function registerPurchaseRoutes(app: Express) {
   // Get purchases with filtering
@@ -38,7 +38,7 @@ export function registerPurchaseRoutes(app: Express) {
       if (status) params.append("status", status as string);
       if (dateRange) params.append("dateRange", dateRange as string);
 
-      const response = await makePointifyRequest(
+      const response = await makeReggyPOSRequest(
         `/purchases/?${params.toString()}`,
       );
       res.json(response);
@@ -52,7 +52,7 @@ export function registerPurchaseRoutes(app: Express) {
   app.get("/api/purchases/:id", async (req, res) => {
     try {
       const { id } = req.params;
-      const response = await makePointifyRequest(`/purchases/${id}`);
+      const response = await makeReggyPOSRequest(`/purchases/${id}`);
       res.json(response);
     } catch (error) {
       console.error("Error fetching purchase:", error);
@@ -68,7 +68,7 @@ export function registerPurchaseRoutes(app: Express) {
         JSON.stringify(req.body, null, 2),
       );
 
-      const response = await makePointifyRequest("/purchases/", {
+      const response = await makeReggyPOSRequest("/purchases/", {
         method: "POST",
         body: JSON.stringify(req.body),
         headers: {
@@ -86,7 +86,7 @@ export function registerPurchaseRoutes(app: Express) {
   app.put("/api/purchases/:id", async (req, res) => {
     try {
       const { id } = req.params;
-      const response = await makePointifyRequest(`/purchases/${id}`, {
+      const response = await makeReggyPOSRequest(`/purchases/${id}`, {
         method: "PUT",
         body: JSON.stringify(req.body),
         headers: {
@@ -110,16 +110,16 @@ export function registerPurchaseRoutes(app: Express) {
         JSON.stringify(req.body, null, 2),
       );
 
-      // Create payload matching Pointify API requirements
+      // Create payload matching ReggyPOS API requirements
       const paymentData = {
         purchaseId: id,
         paymentAmount: amount,
         attendantId: attendantId,
       };
 
-      console.log("Sending to Pointify:", JSON.stringify(paymentData, null, 2));
+      console.log("Sending to ReggyPOS:", JSON.stringify(paymentData, null, 2));
 
-      const response = await makePointifyRequest(
+      const response = await makeReggyPOSRequest(
         "/payments/recordPurchasePayment",
         {
           method: "POST",
@@ -140,7 +140,7 @@ export function registerPurchaseRoutes(app: Express) {
   app.delete("/api/purchases/:id", async (req, res) => {
     try {
       const { id } = req.params;
-      const response = await makePointifyRequest(`/purchases/${id}`, {
+      const response = await makeReggyPOSRequest(`/purchases/${id}`, {
         method: "DELETE",
       });
       res.json(response);
@@ -154,7 +154,7 @@ export function registerPurchaseRoutes(app: Express) {
   app.post("/api/purchases/:id/receive", async (req, res) => {
     try {
       const { id } = req.params;
-      const response = await makePointifyRequest(`/purchases/${id}/receive`, {
+      const response = await makeReggyPOSRequest(`/purchases/${id}/receive`, {
         method: "POST",
         body: JSON.stringify(req.body),
         headers: {
@@ -172,7 +172,7 @@ export function registerPurchaseRoutes(app: Express) {
   app.post("/api/purchases/:id/cancel", async (req, res) => {
     try {
       const { id } = req.params;
-      const response = await makePointifyRequest(`/purchases/${id}/cancel`, {
+      const response = await makeReggyPOSRequest(`/purchases/${id}/cancel`, {
         method: "POST",
         body: JSON.stringify(req.body),
         headers: {
@@ -193,7 +193,7 @@ export function registerPurchaseRoutes(app: Express) {
       const { format } = req.query;
 
       // Get purchase details first
-      const purchase = await makePointifyRequest(`/purchases/${id}`, {
+      const purchase = await makeReggyPOSRequest(`/purchases/${id}`, {
         method: "GET",
       });
 
@@ -312,7 +312,7 @@ export function registerPurchaseRoutes(app: Express) {
       if (paymentType) params.append("paymentType", paymentType as string);
       if (purchaseNo) params.append("purchaseNo", purchaseNo as string);
 
-      const response = await makePointifyRequest(
+      const response = await makeReggyPOSRequest(
         `/analysis/report/purchases?${params.toString()}`,
       );
       res.json(response);
@@ -364,7 +364,7 @@ export function registerPurchaseRoutes(app: Express) {
         ...(attendantId && { attendantId: attendantId as string })
       });
 
-      const data = await makePointifyRequest(`/purchasereturns?${params}`, {
+      const data = await makeReggyPOSRequest(`/purchasereturns?${params}`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -413,7 +413,7 @@ export function registerPurchaseRoutes(app: Express) {
         ...(attendantId && { attendantId: attendantId as string })
       });
 
-      const returnsData = await makePointifyRequest(`/purchasereturns?${params}`, {
+      const returnsData = await makeReggyPOSRequest(`/purchasereturns?${params}`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -483,7 +483,7 @@ export function registerPurchaseRoutes(app: Express) {
         JSON.stringify(returnPayload, null, 2),
       );
 
-      const data = await makePointifyRequest("/purchasereturns", {
+      const data = await makeReggyPOSRequest("/purchasereturns", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

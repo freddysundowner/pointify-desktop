@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest, setGlobalApiMode, makeLocalPointifyRequest } from "../config.js";
+import { makeReggyPOSRequest, setGlobalApiMode, makeLocalReggyPOSRequest, REGGYPOS_ONLINE_API_BASE } from '../config.js';
 
 
 export function registerSettingsRoutes(app: Express) {
@@ -13,8 +13,8 @@ export function registerSettingsRoutes(app: Express) {
 
       console.log(`🔧 Fetching admin settings for: ${adminId}`);
 
-      // Use existing makePointifyRequest method to call first reachable API
-      const adminData: any = await makePointifyRequest(`/auth/admin/${adminId}`, {
+      // Use existing makeReggyPOSRequest method to call first reachable API
+      const adminData: any = await makeReggyPOSRequest(`/auth/admin/${adminId}`, {
         method: "GET",
       });
 
@@ -47,7 +47,7 @@ export function registerSettingsRoutes(app: Express) {
         success: true,
         data: {
           apiMode: 'hybrid',
-          onlineApiUrl: 'https://dev.pointifypos.com',
+          onlineApiUrl: REGGYPOS_ONLINE_API_BASE,
           localApiUrl: 'http://localhost:3000',
           syncEnabled: true,
         autoPrint:  true,
@@ -92,7 +92,7 @@ export function registerSettingsRoutes(app: Express) {
       console.log(`🔧 Updating admin ${adminId} status to: ${apiMode}, syncInterval: ${finalSyncInterval}ms`);
 
       // Store both sync interval and API mode in memory
-      let data : any = await makeLocalPointifyRequest(`/admin/${adminId}`, {
+      let data : any = await makeLocalReggyPOSRequest(`/admin/${adminId}`, {
         method: "PUT",
         headers: {
           'Content-Type': 'application/json',
@@ -109,7 +109,7 @@ export function registerSettingsRoutes(app: Express) {
         success: true,
         data: {
           apiMode: apiMode,
-          onlineApiUrl: 'https://dev.pointifypos.com',
+          onlineApiUrl: REGGYPOS_ONLINE_API_BASE,
           localApiUrl: 'http://localhost:3000',
           syncEnabled: apiMode !== 'offline',
           syncInterval: finalSyncInterval,
@@ -141,7 +141,7 @@ export function registerSettingsRoutes(app: Express) {
       console.log(`🔍 Fetching status for admin: ${adminId}`);
 
       // Call auth/admin/:id to get current status from both APIs
-      const adminData: any = await makePointifyRequest(`/auth/admin/${adminId}`, {
+      const adminData: any = await makeReggyPOSRequest(`/auth/admin/${adminId}`, {
         method: "GET",
       });
 

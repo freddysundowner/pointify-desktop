@@ -290,7 +290,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
           }
           toast({
             title: "Print Agent Not Running",
-            description: "Start the Pointify Print Agent on this computer to print to the network printer. Opening the browser print dialog instead.",
+            description: "Start the ReggyPOS Print Agent on this computer to print to the network printer. Opening the browser print dialog instead.",
             variant: "destructive",
           });
         } catch (agentErr: any) {

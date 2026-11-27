@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 // Authentication middleware to extract token from Authorization header
 const extractToken = (req: any) => {
@@ -38,7 +38,7 @@ export function registerStockRoutes(app: Express) {
       
       const endpoint = `/transfer/filter?${params.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -93,9 +93,9 @@ export function registerStockRoutes(app: Express) {
       if (attendantId) params.append('attendantId', attendantId);
       
       const endpoint = `/transfer/filter?${params.toString()}`;
-      console.log('Calling Pointify endpoint:', endpoint);
+      console.log('Calling ReggyPOS endpoint:', endpoint);
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -131,7 +131,7 @@ export function registerStockRoutes(app: Express) {
         return res.status(400).json({ error: "shops array is required in request body" });
       }
 
-      const data = await makePointifyRequest("/transfers/shops", {
+      const data = await makeReggyPOSRequest("/transfers/shops", {
         method: "POST",
         headers: { 
           'Authorization': `Bearer ${token}`,
@@ -178,7 +178,7 @@ export function registerStockRoutes(app: Express) {
       
       const endpoint = `/product/history/product?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -204,8 +204,8 @@ export function registerStockRoutes(app: Express) {
       
       console.log("Stock count payload received:", { attendantId, useWarehouse, shopId, products });
 
-      // Forward the exact payload to Pointify API
-      const data = await makePointifyRequest("/counts", {
+      // Forward the exact payload to ReggyPOS API
+      const data = await makeReggyPOSRequest("/counts", {
         method: "POST",
         headers: { 
           'Authorization': `Bearer ${token}`,
@@ -260,7 +260,7 @@ export function registerStockRoutes(app: Express) {
       
       const endpoint = `/counts/shop/${shopId}?${params.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -294,7 +294,7 @@ export function registerStockRoutes(app: Express) {
         useWarehouse: useWarehouse || false
       };
       
-      const data = await makePointifyRequest("/badstock", {
+      const data = await makeReggyPOSRequest("/badstock", {
         method: "POST",
         headers: { 
           'Authorization': `Bearer ${token}`, 
@@ -336,7 +336,7 @@ export function registerStockRoutes(app: Express) {
       
       const endpoint = `/badstock?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       }); 
       
@@ -360,7 +360,7 @@ export function registerStockRoutes(app: Express) {
       
       console.log("Deleting bad stock item:", id);
       
-      const data = await makePointifyRequest(`/badstock/${id}`, {
+      const data = await makeReggyPOSRequest(`/badstock/${id}`, {
         method: "DELETE",
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -395,7 +395,7 @@ export function registerStockRoutes(app: Express) {
       
       console.log("Fetching bad stock summary for shop:", shopId, "with params:", queryParams.toString());
       
-      const data = await makePointifyRequest(`/badstock/summary/analysis?${queryParams.toString()}`, {
+      const data = await makeReggyPOSRequest(`/badstock/summary/analysis?${queryParams.toString()}`, {
         method: "GET",
         headers: { 'Authorization': `Bearer ${token}` }
       });

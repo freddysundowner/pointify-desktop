@@ -1,12 +1,12 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 export function registerMpesaRoutes(app: Express) {
   // STK push: prompt the customer's phone for an M-Pesa PIN
   app.post("/api/mpesa/stk-push", async (req, res) => {
     try {
       const token = req.headers.authorization;
-      const response = await makePointifyRequest("/api/v2/mpesa/stk-push", {
+      const response = await makeReggyPOSRequest("/api/v2/mpesa/stk-push", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -25,7 +25,7 @@ export function registerMpesaRoutes(app: Express) {
   app.post("/api/mpesa/expect", async (req, res) => {
     try {
       const token = req.headers.authorization;
-      const response = await makePointifyRequest("/api/v2/mpesa/expect", {
+      const response = await makeReggyPOSRequest("/api/v2/mpesa/expect", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -45,7 +45,7 @@ export function registerMpesaRoutes(app: Express) {
     try {
       const token = req.headers.authorization;
       const { transactionId } = req.params;
-      const response = await makePointifyRequest(
+      const response = await makeReggyPOSRequest(
         `/api/v2/mpesa/status/${encodeURIComponent(transactionId)}`,
         {
           method: "GET",
@@ -74,7 +74,7 @@ export function registerMpesaRoutes(app: Express) {
       const params = new URLSearchParams({ shopId });
       if (code) params.set("code", code);
       if (recent) params.set("recent", recent);
-      const response = await makePointifyRequest(`/api/v2/mpesa/lookup?${params.toString()}`, {
+      const response = await makeReggyPOSRequest(`/api/v2/mpesa/lookup?${params.toString()}`, {
         method: "GET",
         headers: {
           ...(token ? { Authorization: token } : {}),

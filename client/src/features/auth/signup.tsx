@@ -61,7 +61,7 @@ export default function Signup() {
         }),
       });
       await login(formData.email, formData.password);
-      toast({ title: "Account Created Successfully!", description: "Welcome to Pointify! Setting up your shop...", action: <CheckCircle className="w-4 h-4" /> });
+      toast({ title: "Account Created Successfully!", description: "Welcome to ReggyPOS! Setting up your shop...", action: <CheckCircle className="w-4 h-4" /> });
     } catch (error) {
       toast({ title: "Registration Failed", description: error instanceof Error ? error.message : "Something went wrong.", variant: "destructive" });
     } finally {
@@ -84,7 +84,7 @@ export default function Signup() {
               </div>
               <div>
                 <CardTitle className="text-2xl font-bold text-gray-900">Create Account</CardTitle>
-                <CardDescription className="text-gray-600 mt-2">Start using Pointify POS system</CardDescription>
+                <CardDescription className="text-gray-600 mt-2">Start using ReggyPOS POS system</CardDescription>
               </div>
             </CardHeader>
             <CardContent>
@@ -153,7 +153,7 @@ export default function Signup() {
             </CardContent>
           </Card>
           <div className="mt-8 text-center">
-            <p className="text-xs text-gray-400">© 2026 Pointify. All rights reserved.</p>
+            <p className="text-xs text-gray-400">© 2026 ReggyPOS. All rights reserved.</p>
           </div>
         </div>
       </div>
@@ -185,7 +185,7 @@ export default function Signup() {
           <Building2 style={{ width: 32, height: 32, color: "white" }} />
         </div>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: "white", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>Create Account</h1>
-        <p style={{ margin: "6px 0 0", fontSize: 14, color: "rgba(255,255,255,0.7)", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>Start using Pointify today</p>
+        <p style={{ margin: "6px 0 0", fontSize: 14, color: "rgba(255,255,255,0.7)", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>Start using ReggyPOS today</p>
       </div>
       <div style={{ flex: 1, background: "white", borderRadius: "28px 28px 0 0", overflowY: "auto", WebkitOverflowScrolling: "touch" }}>
         <form onSubmit={handleSubmit} style={{ padding: "28px 24px 32px", display: "flex", flexDirection: "column", gap: 16 }}>
@@ -249,7 +249,7 @@ export default function Signup() {
               Sign in
             </button>
           </p>
-          <p style={{ textAlign: "center", fontSize: 11, color: "#d1d5db", margin: 0, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>© 2026 Pointify. All rights reserved.</p>
+          <p style={{ textAlign: "center", fontSize: 11, color: "#d1d5db", margin: 0, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>© 2026 ReggyPOS. All rights reserved.</p>
         </form>
       </div>
     </div>

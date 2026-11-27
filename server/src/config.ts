@@ -1,9 +1,4 @@
-// src/api/pointify.ts
-// Ignore TLS/SSL certificate validation for upstream Pointify requests.
-// (api.pointifypos.com presents a certificate that does not match its
-// hostname; this disables Node's verification so requests don't fail.)
-// WARNING: this turns off HTTPS certificate checking process-wide.
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+// src/api/reggypos.ts
 
 import FormData from 'form-data';
 import fs from 'fs';
@@ -11,8 +6,10 @@ import { AsyncLocalStorage } from 'async_hooks';
 import fetchh from 'node-fetch';
 
 // Constants
-export const POINTIFY_API_BASE: string = process.env.POINTIFY_OFFLINE_API_URL || 'https://dev.pointifypos.com';
-export const POINTIFY_ONLINE_API_BASE = process.env.POINTIFY_API_URL || 'https://dev.pointifypos.com';
+// URL of your ReggyPOS API (REGGYPOS_API_URL in .env), without a trailing slash.
+export const REGGYPOS_ONLINE_API_BASE = (process.env.REGGYPOS_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
+// Fallback API used in offline mode (a local ReggyPOS API on the shop network); defaults to the main API.
+export const REGGYPOS_API_BASE: string = (process.env.REGGYPOS_OFFLINE_API_URL || REGGYPOS_ONLINE_API_BASE).replace(/\/+$/, '');
 
 // Global API mode setting
 let globalApiMode: 'online' | 'offline' | 'hybrid' = 'online';
@@ -38,7 +35,7 @@ export function getGlobalApiMode(): 'online' | 'offline' | 'hybrid' {
 }
 
 // --- Online upstream circuit breaker -------------------------------------
-// The proxy forwards to the online Pointify API first. When that host is
+// The proxy forwards to the online ReggyPOS API first. When that host is
 // unreachable, EVERY request used to pay a full failed round-trip before
 // falling back to the local source — making data-heavy pages slow.
 //
@@ -50,9 +47,9 @@ export function getGlobalApiMode(): 'online' | 'offline' | 'hybrid' {
 // back to it. When "local" is the SAME host as online there is nothing to fall
 // back to, so a short first attempt only makes slow-but-healthy endpoints
 // (reports, product summaries) run twice — give the single attempt more room.
-const ONLINE_REQUEST_TIMEOUT_MS = POINTIFY_API_BASE !== POINTIFY_ONLINE_API_BASE ? 4000 : 12000;
+const ONLINE_REQUEST_TIMEOUT_MS = REGGYPOS_API_BASE !== REGGYPOS_ONLINE_API_BASE ? 4000 : 12000;
 const LOCAL_REQUEST_TIMEOUT_MS =
-  POINTIFY_API_BASE !== POINTIFY_ONLINE_API_BASE ? 15000 : 6000; // same-host retry stays short
+  REGGYPOS_API_BASE !== REGGYPOS_ONLINE_API_BASE ? 15000 : 6000; // same-host retry stays short
 const CIRCUIT_OPEN_MS = 30000; // skip online reads for 30s after a failure
 let onlineCircuitOpenUntil = 0;
 
@@ -60,7 +57,7 @@ let onlineCircuitOpenUntil = 0;
 // source to fall back to. If the local and online bases are the same host,
 // skipping gains nothing and could serve empty fallbacks during a blip — so in
 // that case we keep online-first behaviour (still protected by the timeout).
-const hasDistinctLocalSource = POINTIFY_API_BASE !== POINTIFY_ONLINE_API_BASE;
+const hasDistinctLocalSource = REGGYPOS_API_BASE !== REGGYPOS_ONLINE_API_BASE;
 
 function isOnlineCircuitOpen(): boolean {
   return hasDistinctLocalSource && Date.now() < onlineCircuitOpenUntil;
@@ -76,7 +73,7 @@ function resetOnlineCircuit(): void {
 // a request indefinitely.
 async function fetchWithTimeout(
   url: string,
-  options: PointifyRequestOptions,
+  options: ReggyPOSRequestOptions,
   timeoutMs: number,
 ): Promise<Response> {
   const controller = new AbortController();
@@ -89,17 +86,17 @@ async function fetchWithTimeout(
 }
 
 // Types
-export interface PointifyRequestOptions extends RequestInit {
+export interface ReggyPOSRequestOptions extends RequestInit {
   headers?: Record<string, string>;
 }
 
-export type PointifyResponse =
+export type ReggyPOSResponse =
   | Record<string, unknown>
   | Blob
   | { success: boolean; offline?: boolean; message?: string }
   | null | [];
 // Normalize headers helper
-const isWriteMethod = (options: PointifyRequestOptions = {}): boolean => {
+const isWriteMethod = (options: ReggyPOSRequestOptions = {}): boolean => {
   const method = String(options.method || 'GET').toUpperCase();
   return method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
 };
@@ -118,7 +115,7 @@ export async function makeOnlineFormDataSyncDumpCall(payload: { downloadUrl?: an
     form.append('id', payload.id);
     form.append('status', payload.status);
 
-    const res = await fetchh(`${POINTIFY_ONLINE_API_BASE}/sync/dump/online`, {
+    const res = await fetchh(`${REGGYPOS_ONLINE_API_BASE}/sync/dump/online`, {
       method: 'POST',
       headers: form.getHeaders(),
       body: form
@@ -135,11 +132,11 @@ export async function makeOnlineFormDataSyncDumpCall(payload: { downloadUrl?: an
   }
 }
 // Main online request
-export async function makeOnlinePointifyRequest(
+export async function makeOnlineReggyPOSRequest(
   endpoint: string,
-  options: PointifyRequestOptions = {}
-): Promise<PointifyResponse> {
-  const url = `${POINTIFY_ONLINE_API_BASE}${endpoint}`;
+  options: ReggyPOSRequestOptions = {}
+): Promise<ReggyPOSResponse> {
+  const url = `${REGGYPOS_ONLINE_API_BASE}${endpoint}`;
   console.log(`🌐 Attempting online request for ${url}`);
   const headers = normalizeHeaders(options.headers);
 
@@ -184,11 +181,11 @@ export async function makeOnlinePointifyRequest(
 }
 
 // Local request
-export async function makeLocalPointifyRequest(
+export async function makeLocalReggyPOSRequest(
   endpoint: string,
-  options: PointifyRequestOptions = {}
-): Promise<PointifyResponse> {
-  const url = `${POINTIFY_API_BASE}${endpoint}`;
+  options: ReggyPOSRequestOptions = {}
+): Promise<ReggyPOSResponse> {
+  const url = `${REGGYPOS_API_BASE}${endpoint}`;
   const headers = {
     "Content-Type": "application/json",
     ...options.headers
@@ -220,10 +217,10 @@ export function callerAuthContext(req: any, _res: any, next: () => void) {
 }
 const NO_AUTH_ENDPOINTS = /^\/(auth\/(login|register)|attendants\/login)/;
 
-export async function makePointifyRequest(
+export async function makeReggyPOSRequest(
   endpoint: string,
-  options: PointifyRequestOptions = {}
-): Promise<PointifyResponse> {
+  options: ReggyPOSRequestOptions = {}
+): Promise<ReggyPOSResponse> {
   const callerAuth = requestContext.getStore()?.headers?.authorization;
   if (
     callerAuth &&
@@ -244,14 +241,14 @@ export async function makePointifyRequest(
       // round-trip. Writes always still attempt online first (correctness).
       if (!isWriteMethod(options) && isOnlineCircuitOpen()) {
         try {
-          return await makeLocalPointifyRequest(endpoint, options);
+          return await makeLocalReggyPOSRequest(endpoint, options);
         } catch (localError) {
           console.log(`🏠 Local API error for ${endpoint}, using graceful fallback...`);
           return gracefulFallback(endpoint);
         }
       }
       try {
-        let response: any = await makeOnlinePointifyRequest(endpoint, options);
+        let response: any = await makeOnlineReggyPOSRequest(endpoint, options);
         // Reached the upstream (even an HTTP error means it's online) -> heal.
         resetOnlineCircuit();
         console.log(`🌐 Online API response for ${endpoint}:`);
@@ -263,7 +260,7 @@ export async function makePointifyRequest(
             return response;
           }
           try {
-            let localresponse = await makeLocalPointifyRequest(endpoint, options);
+            let localresponse = await makeLocalReggyPOSRequest(endpoint, options);
             return localresponse;
           } catch (localError) {
             console.log(`🏠 Local API error for ${endpoint}, using graceful fallback...`);
@@ -282,7 +279,7 @@ export async function makePointifyRequest(
           return gracefulFallback(endpoint);
         }
         try {
-          return await makeLocalPointifyRequest(endpoint, options);
+          return await makeLocalReggyPOSRequest(endpoint, options);
         } catch (localError) {
           console.log(`🏠 Local API error for ${endpoint}, using graceful fallback...`);
           return gracefulFallback(endpoint);
@@ -292,7 +289,7 @@ export async function makePointifyRequest(
     case 'offline':
       // Offline only - try local API, fallback to graceful if fails
       try {
-        return await makeLocalPointifyRequest(endpoint, options);
+        return await makeLocalReggyPOSRequest(endpoint, options);
       } catch (localError) {
         console.log(`🏠 Local API error for ${endpoint}, using graceful fallback...`);
         return gracefulFallback(endpoint);
@@ -300,7 +297,7 @@ export async function makePointifyRequest(
 
     case 'hybrid':
       try {
-        let response: any = await makeOnlinePointifyRequest(endpoint, options);
+        let response: any = await makeOnlineReggyPOSRequest(endpoint, options);
         console.log(`🌐 Online API response for ${endpoint}:`);
         if (response.success === false) {
           // Don't mask a definitive upstream write error as fake-success [].
@@ -308,7 +305,7 @@ export async function makePointifyRequest(
             return response;
           }
           try {
-            let localresponse = await makeLocalPointifyRequest(endpoint, options);
+            let localresponse = await makeLocalReggyPOSRequest(endpoint, options);
             return localresponse;
           } catch (localError) {
             console.log(`🏠 Local API error for ${endpoint}, using graceful fallback...`);
@@ -319,7 +316,7 @@ export async function makePointifyRequest(
       } catch (onlineError) {
         console.log(`🌐 Online API error for ${endpoint}, trying local fallback...`);
         try {
-          return await makeLocalPointifyRequest(endpoint, options);
+          return await makeLocalReggyPOSRequest(endpoint, options);
         } catch (localError) {
           console.log(`🏠 Local API error for ${endpoint}, using graceful fallback...`);
           return gracefulFallback(endpoint);
@@ -328,11 +325,11 @@ export async function makePointifyRequest(
     default:
       // Hybrid - try online first, then local, then graceful fallback
       try {
-        return await makeOnlinePointifyRequest(endpoint, options);
+        return await makeOnlineReggyPOSRequest(endpoint, options);
       } catch (onlineError) {
         console.log(`🌐 Online API error for ${endpoint}, trying local fallback...`);
         try {
-          return await makeLocalPointifyRequest(endpoint, options);
+          return await makeLocalReggyPOSRequest(endpoint, options);
         } catch (localError) {
           console.log(`🏠 Local API error for ${endpoint}, using graceful fallback...`);
           return gracefulFallback(endpoint);
@@ -341,13 +338,13 @@ export async function makePointifyRequest(
   }
 }
 
-// Binary-capable variant of makePointifyRequest: returns the raw Response so
+// Binary-capable variant of makeReggyPOSRequest: returns the raw Response so
 // callers can stream file downloads (Excel/PDF exports). Reuses the same
 // base-URL resolution, per-attempt timeouts, and online circuit breaker —
 // during an outage a download fails fast instead of hanging.
-export async function makePointifyBinaryRequest(
+export async function makeReggyPOSBinaryRequest(
   endpoint: string,
-  options: PointifyRequestOptions = {}
+  options: ReggyPOSRequestOptions = {}
 ): Promise<Response> {
   const headers = normalizeHeaders(options.headers);
 
@@ -357,24 +354,24 @@ export async function makePointifyBinaryRequest(
   // Recently-failed online upstream: skip straight to the local source when a
   // genuinely different one exists (same rule as JSON reads).
   if (!isWriteMethod(options) && isOnlineCircuitOpen()) {
-    return attempt(POINTIFY_API_BASE, LOCAL_REQUEST_TIMEOUT_MS);
+    return attempt(REGGYPOS_API_BASE, LOCAL_REQUEST_TIMEOUT_MS);
   }
 
   try {
-    const response = await attempt(POINTIFY_ONLINE_API_BASE, ONLINE_REQUEST_TIMEOUT_MS);
+    const response = await attempt(REGGYPOS_ONLINE_API_BASE, ONLINE_REQUEST_TIMEOUT_MS);
     resetOnlineCircuit(); // reached the upstream — heal the circuit
     return response;
   } catch (onlineError) {
     tripOnlineCircuit();
     if (hasDistinctLocalSource) {
-      return attempt(POINTIFY_API_BASE, LOCAL_REQUEST_TIMEOUT_MS);
+      return attempt(REGGYPOS_API_BASE, LOCAL_REQUEST_TIMEOUT_MS);
     }
     throw onlineError;
   }
 }
 
 // Fallback for offline or multi-failure
-const gracefulFallback = (endpoint: string): PointifyResponse => {
+const gracefulFallback = (endpoint: string): ReggyPOSResponse => {
   if (endpoint.includes('/auth/admin/')) return null;
   return [];
 

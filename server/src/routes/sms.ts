@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 export function registerSmsRoutes(app: Express) {
   // Top up SMS credits via M-Pesa STK push
@@ -8,7 +8,7 @@ export function registerSmsRoutes(app: Express) {
       const { phone, amount, userid } = req.body;
       const token = req.headers.authorization;
 
-      const response = await makePointifyRequest("/sms/topup", {
+      const response = await makeReggyPOSRequest("/sms/topup", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -30,7 +30,7 @@ export function registerSmsRoutes(app: Express) {
       const { adminId } = req.query;
       const token = req.headers.authorization;
 
-      const response = await makePointifyRequest(`/sms/sms-logs?adminId=${adminId ?? ""}`, {
+      const response = await makeReggyPOSRequest(`/sms/sms-logs?adminId=${adminId ?? ""}`, {
         method: "GET",
         headers: {
           ...(token ? { Authorization: token } : {}),
@@ -49,7 +49,7 @@ export function registerSmsRoutes(app: Express) {
     try {
       const token = req.headers.authorization;
 
-      const response = await makePointifyRequest("/sms/price", {
+      const response = await makeReggyPOSRequest("/sms/price", {
         method: "GET",
         headers: {
           ...(token ? { Authorization: token } : {}),

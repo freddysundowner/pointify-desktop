@@ -76,7 +76,7 @@ export const API_ENDPOINTS = {
     sync: (id: string) => `/api/sync/${id}`,
   },
 
-  // M-Pesa endpoints (proxied to SunPay via Pointify API)
+  // M-Pesa endpoints (proxied to SunPay via ReggyPOS API)
   mpesa: {
     stkPush: "/api/mpesa/stk-push",
     expect: "/api/mpesa/expect",

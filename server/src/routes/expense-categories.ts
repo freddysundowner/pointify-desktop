@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 // Authentication middleware to extract token from Authorization header
 const extractToken = (req: any) => {
@@ -20,7 +20,7 @@ export function registerExpenseCategoryRoutes(app: Express) {
         return res.status(401).json({ error: "Authorization token required" });
       }
 
-      // Convert shopId to shop parameter for Pointify API
+      // Convert shopId to shop parameter for ReggyPOS API
       const queryParams = new URLSearchParams();
       if (req.query.shop) {
         queryParams.set('shop', req.query.shop as string);
@@ -36,7 +36,7 @@ export function registerExpenseCategoryRoutes(app: Express) {
       const endpoint = `/expensescategory?${queryParams.toString()}`;
       console.log('Fetching expense categories with endpoint:', endpoint);
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -56,7 +56,7 @@ export function registerExpenseCategoryRoutes(app: Express) {
       }
 
       const { id } = req.params;
-      const data = await makePointifyRequest(`/expensescategory/${id}`, {
+      const data = await makeReggyPOSRequest(`/expensescategory/${id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -92,7 +92,7 @@ export function registerExpenseCategoryRoutes(app: Express) {
 
       console.log('Creating expense category:', categoryPayload);
 
-      const data = await makePointifyRequest("/expensescategory", {
+      const data = await makeReggyPOSRequest("/expensescategory", {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(categoryPayload)
@@ -128,7 +128,7 @@ export function registerExpenseCategoryRoutes(app: Express) {
 
       console.log('Updating expense category:', id, categoryPayload);
 
-      const data = await makePointifyRequest(`/expensescategory/${id}`, {
+      const data = await makeReggyPOSRequest(`/expensescategory/${id}`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(categoryPayload)
@@ -153,7 +153,7 @@ export function registerExpenseCategoryRoutes(app: Express) {
       
       console.log('Deleting expense category:', id);
 
-      const data = await makePointifyRequest(`/expensescategory/${id}`, {
+      const data = await makeReggyPOSRequest(`/expensescategory/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });

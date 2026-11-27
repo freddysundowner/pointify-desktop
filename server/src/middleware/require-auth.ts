@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { makeOnlinePointifyRequest, makeLocalPointifyRequest } from "../config.js";
+import { makeOnlineReggyPOSRequest, makeLocalReggyPOSRequest } from "../config.js";
 import { verifyAttendantToken } from "../lib/attendant-token.js";
 
 /**
@@ -13,7 +13,7 @@ import { verifyAttendantToken } from "../lib/attendant-token.js";
  *  1. Attendant tokens (password and PIN login) are now HMAC-signed with
  *     SESSION_SECRET and expiry-bound (lib/attendant-token.ts). They are
  *     verified locally and cryptographically — works offline, unforgeable.
- *  2. Admin tokens are upstream Pointify JWTs whose secret we don't hold, so
+ *  2. Admin tokens are upstream ReggyPOS JWTs whose secret we don't hold, so
  *     they are validated by upstream introspection: GET /auth/admin/<subject>
  *     with the token must positively return that admin. Successful
  *     validations are cached (short TTL for freshness, plus a longer
@@ -65,7 +65,7 @@ function tryParseJwtPayload(token: string): any | null {
  * Upstream introspection call. Returns the raw response object, or
  * `undefined` when neither the online nor the local upstream could be
  * reached (transport failure).
- * Deliberately NOT makePointifyRequest: its graceful-fallback chain masks a
+ * Deliberately NOT makeReggyPOSRequest: its graceful-fallback chain masks a
  * definitive upstream 401 as null/[], which would validate forged tokens.
  */
 export type Introspect = (
@@ -75,10 +75,10 @@ export type Introspect = (
 
 const defaultIntrospect: Introspect = async (endpoint, headers) => {
   try {
-    return await makeOnlinePointifyRequest(endpoint, { method: "GET", headers });
+    return await makeOnlineReggyPOSRequest(endpoint, { method: "GET", headers });
   } catch {
     try {
-      return await makeLocalPointifyRequest(endpoint, { method: "GET", headers });
+      return await makeLocalReggyPOSRequest(endpoint, { method: "GET", headers });
     } catch {
       return undefined;
     }

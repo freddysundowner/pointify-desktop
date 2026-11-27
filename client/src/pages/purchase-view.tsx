@@ -165,7 +165,7 @@ export default function PurchaseViewPage() {
                   </p>
                   <div className="pt-2">
                     <p className="text-xs text-muted-foreground">
-                      Powered by Pointify POS System
+                      Powered by ReggyPOS POS System
                     </p>
                   </div>
                 </div>

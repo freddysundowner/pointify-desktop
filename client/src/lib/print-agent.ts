@@ -1,5 +1,5 @@
 /**
- * Client for the Pointify Print Agent — a tiny helper program running on the
+ * Client for the ReggyPOS Print Agent — a tiny helper program running on the
  * shop's till computer (http://localhost:9105) that forwards receipts to
  * ESC/POS network printers on the shop LAN. The cloud server can't reach a
  * shop's 192.168.x.x printer, but the browser at the till can reach the

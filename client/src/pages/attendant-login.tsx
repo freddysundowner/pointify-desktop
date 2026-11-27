@@ -223,7 +223,7 @@ function AttendantLoginContent() {
         <p style={{ textAlign: "center", fontSize: 13, color: "#9ca3af", margin: 0, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>
           Need help? Contact your administrator
         </p>
-        <p style={{ textAlign: "center", fontSize: 11, color: "#d1d5db", margin: 0, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>© 2026 Pointify. All rights reserved.</p>
+        <p style={{ textAlign: "center", fontSize: 11, color: "#d1d5db", margin: 0, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>© 2026 ReggyPOS. All rights reserved.</p>
       </div>
     </div>
   );

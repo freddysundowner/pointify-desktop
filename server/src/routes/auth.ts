@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest, setGlobalApiMode } from "../config.js";
+import { makeReggyPOSRequest, setGlobalApiMode } from "../config.js";
 import { setAdminId, clearAdminId } from "../network-status-handler.js";
 
 export function registerAuthRoutes(app: Express) {
@@ -14,7 +14,7 @@ app.post("/api/business/register", async (req, res) => {
   try {
     
     // For registration, try external API first if internet is available
-    let data: any  = await makePointifyRequest("/auth/register", {
+    let data: any  = await makeReggyPOSRequest("/auth/register", {
       method: "POST",
       body: JSON.stringify(req.body),
     }); 
@@ -67,12 +67,12 @@ app.post("/api/business/register", async (req, res) => {
       console.log("Login request body:", req.body);
       
       // For login, try external API first if internet is available
-      let data: any = await makePointifyRequest("/auth/login", {
+      let data: any = await makeReggyPOSRequest("/auth/login", {
         method: "POST",
         body: JSON.stringify(req.body),
       });
 
-      // Detect soft-fail: Pointify rejected credentials but graceful fallback returned [] or success:false
+      // Detect soft-fail: ReggyPOS rejected credentials but graceful fallback returned [] or success:false
       if (!data || Array.isArray(data) || data.success === false || !data.token) {
         const status = data?.httpStatus || 401;
         const message = data?.message || data?.error || "Invalid email or password. Please check your credentials and try again.";
@@ -133,7 +133,7 @@ app.post("/api/business/register", async (req, res) => {
       const { id } = req.params;
       const token = req.headers.authorization?.replace('Bearer ', '');
 
-      const data: any = await makePointifyRequest(`/auth/admin/${id}`, {
+      const data: any = await makeReggyPOSRequest(`/auth/admin/${id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
@@ -143,7 +143,7 @@ app.post("/api/business/register", async (req, res) => {
         setAdminId(data);
       }
 
-      // The makePointifyRequest now returns null for auth failures instead of throwing errors
+      // The makeReggyPOSRequest now returns null for auth failures instead of throwing errors
       res.json(data);
     } catch (error) {
       console.error("Admin fetch error:", error);
@@ -193,7 +193,7 @@ app.post("/api/business/register", async (req, res) => {
         return res.status(400).json({ error: "Valid status required: online, offline, or hybrid" });
       }
 
-      const data = await makePointifyRequest(`/auth/admin/${id}`, {
+      const data = await makeReggyPOSRequest(`/auth/admin/${id}`, {
         method: "PUT",
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ status })
@@ -234,7 +234,7 @@ app.post("/api/business/register", async (req, res) => {
 
       console.log('Admin update payload:', req.body);
 
-      const data = await makePointifyRequest(`/admin/${id}`, {
+      const data = await makeReggyPOSRequest(`/admin/${id}`, {
         method: "PUT",
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(req.body),
@@ -275,8 +275,8 @@ app.post("/api/business/register", async (req, res) => {
 
       console.log('Admin patch payload:', req.body);
 
-      const data = await makePointifyRequest(`/admin/${id}`, {
-        method: "PUT", // Pointify API uses PUT for updates
+      const data = await makeReggyPOSRequest(`/admin/${id}`, {
+        method: "PUT", // ReggyPOS API uses PUT for updates
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(req.body),
       });
@@ -314,7 +314,7 @@ app.post("/api/business/register", async (req, res) => {
         return res.status(401).json({ error: "Authorization token required" });
       }
 
-      const data = await makePointifyRequest(`/admin/${id}`, {
+      const data = await makeReggyPOSRequest(`/admin/${id}`, {
         method: "PUT",
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(req.body),

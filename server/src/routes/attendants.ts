@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 // In-memory storage for attendants when API is not available
 interface Attendant {
@@ -31,13 +31,13 @@ export function registerAttendantRoutes(app: Express) {
       }
 
       try {
-        const data = await makePointifyRequest(`/admin/permissions`, {
+        const data = await makeReggyPOSRequest(`/admin/permissions`, {
           method: "GET",
           headers: { 'Authorization': `Bearer ${token}` },
         });
         res.json(data);
       } catch (apiError) {
-        console.log("Pointify API not available for admin permissions, using fallback");
+        console.log("ReggyPOS API not available for admin permissions, using fallback");
         
         // Fallback permissions structure
         const fallbackPermissions = [
@@ -74,13 +74,13 @@ export function registerAttendantRoutes(app: Express) {
       }
 
       try {
-        const data = await makePointifyRequest(`/attendants/all/${adminId}`, {
+        const data = await makeReggyPOSRequest(`/attendants/all/${adminId}`, {
           method: "GET",
           headers: { 'Authorization': `Bearer ${token}` },
         });
         res.json(data);
       } catch (apiError) {
-        console.log("Pointify API not available, using local storage");
+        console.log("ReggyPOS API not available, using local storage");
         
         // Fallback to local storage
         const adminAttendants = Array.from(attendantsStorage.values())
@@ -97,7 +97,7 @@ export function registerAttendantRoutes(app: Express) {
     }
   });
 
-  // Get attendants for a shop using the Pointify shop filter endpoint
+  // Get attendants for a shop using the ReggyPOS shop filter endpoint
   app.get("/api/attendants/shop/filter", async (req, res) => {
     try {
       const { shopId, adminId } = req.query;
@@ -116,13 +116,13 @@ export function registerAttendantRoutes(app: Express) {
       const queryParams = new URLSearchParams({ shopId: shopId as string });
 
       try {
-        const data = await makePointifyRequest(`/attendants/shop/filter?${queryParams.toString()}`, {
+        const data = await makeReggyPOSRequest(`/attendants/shop/filter?${queryParams.toString()}`, {
           method: "GET",
           headers: { 'Authorization': `Bearer ${token}` },
         });
         res.json(data);
       } catch (apiError) {
-        console.log("Pointify API not available, using local storage");
+        console.log("ReggyPOS API not available, using local storage");
         const shopAttendants = Array.from(attendantsStorage.values())
           .filter(attendant => attendant.shopId === shopId);
         res.json(shopAttendants);
@@ -157,13 +157,13 @@ export function registerAttendantRoutes(app: Express) {
       const queryParams = new URLSearchParams({ shopId, adminId: adminId as string });
 
       try {
-        const data = await makePointifyRequest(`/attendants/shop/filter?${queryParams.toString()}`, {
+        const data = await makeReggyPOSRequest(`/attendants/shop/filter?${queryParams.toString()}`, {
           method: "GET",
           headers: { 'Authorization': `Bearer ${token}` },
         });
         res.json(data);
       } catch (apiError) {
-        console.log("Pointify API not available, using local storage");
+        console.log("ReggyPOS API not available, using local storage");
         
         // Fallback to local storage
         const shopAttendants = Array.from(attendantsStorage.values())
@@ -211,14 +211,14 @@ export function registerAttendantRoutes(app: Express) {
       console.log('Creating attendant with payload:', attendantData);
 
       try {
-        const data = await makePointifyRequest("/attendants", {
+        const data = await makeReggyPOSRequest("/attendants", {
           method: "POST",
           headers: { 'Authorization': `Bearer ${token}` },
           body: JSON.stringify(attendantData),
         });
         res.json(data);
       } catch (apiError) {
-        console.log("Pointify API not available, using local storage");
+        console.log("ReggyPOS API not available, using local storage");
         
         // Fallback to local storage
         const attendantId = generateId();
@@ -257,7 +257,7 @@ export function registerAttendantRoutes(app: Express) {
 
       console.log('Updating attendant with payload:', req.body);
 
-      const data = await makePointifyRequest(`/attendants/${id}`, {
+      const data = await makeReggyPOSRequest(`/attendants/${id}`, {
         method: "PUT",
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(req.body),
@@ -296,7 +296,7 @@ export function registerAttendantRoutes(app: Express) {
         return res.status(401).json({ error: "Authorization token required" });
       }
 
-      const data = await makePointifyRequest(`/attendants/${id}`, {
+      const data = await makeReggyPOSRequest(`/attendants/${id}`, {
         method: "DELETE",
         headers: { 'Authorization': `Bearer ${token}` },
       });
@@ -334,7 +334,7 @@ export function registerAttendantRoutes(app: Express) {
         return res.status(401).json({ error: "Authorization token required" });
       }
 
-      const data = await makePointifyRequest(`/attendants/${id}`, {
+      const data = await makeReggyPOSRequest(`/attendants/${id}`, {
         method: "GET",
         headers: { 'Authorization': `Bearer ${token}` },
       });

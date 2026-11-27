@@ -1,5 +1,5 @@
 import { Express, Request, Response } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 export function registerCashflowRoutes(app: Express) {
   // Get cashflow transactions with date filtering and attendant filtering
@@ -11,7 +11,7 @@ export function registerCashflowRoutes(app: Express) {
         return res.status(400).json({ error: "Shop ID is required" });
       }
 
-      // Build query parameters for Pointify API
+      // Build query parameters for ReggyPOS API
       const params = new URLSearchParams({
         shop: shop as string,
       });
@@ -34,7 +34,7 @@ export function registerCashflowRoutes(app: Express) {
 
       console.log(`Fetching cashflow summary from: /cashflow/shop/cashflow?${summaryParams.toString()}`);
 
-      const result = await makePointifyRequest(`/cashflow/shop/cashflow?${summaryParams.toString()}`, {
+      const result = await makeReggyPOSRequest(`/cashflow/shop/cashflow?${summaryParams.toString()}`, {
         method: 'GET',
         headers: {
           'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -75,7 +75,7 @@ export function registerCashflowRoutes(app: Express) {
 
       console.log('Creating cashflow transaction with payload:', payload);
 
-      const result = await makePointifyRequest('/cashflow/', {
+      const result = await makeReggyPOSRequest('/cashflow/', {
         method: 'POST',
         body: JSON.stringify(payload),
         headers: {

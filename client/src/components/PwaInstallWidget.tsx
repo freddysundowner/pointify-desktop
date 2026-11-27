@@ -120,12 +120,12 @@ export function PwaInstallWidget() {
               <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "12px" }}>
                 <div style={{ width: 36, height: 36, borderRadius: 8, background: "linear-gradient(135deg,#9333ea,#7c3aed)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                    <text x="12" y="17" textAnchor="middle" fontSize="14" fontWeight="bold" fill="white" fontFamily="Arial,sans-serif">P</text>
+                    <text x="12" y="17" textAnchor="middle" fontSize="14" fontWeight="bold" fill="white" fontFamily="Arial,sans-serif">R</text>
                   </svg>
                 </div>
                 <div>
-                  <p style={{ margin: 0, fontWeight: 600, fontSize: "14px", color: "#111827" }}>Pointify POS</p>
-                  <p style={{ margin: 0, fontSize: "12px", color: "#6b7280" }}>pointifypos.com</p>
+                  <p style={{ margin: 0, fontWeight: 600, fontSize: "14px", color: "#111827" }}>ReggyPOS POS</p>
+                  <p style={{ margin: 0, fontSize: "12px", color: "#6b7280" }}>{window.location.host}</p>
                 </div>
               </div>
 

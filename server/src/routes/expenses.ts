@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 // Authentication middleware to extract token from Authorization header
 const extractToken = (req: any) => {
@@ -20,13 +20,13 @@ export function registerExpenseRoutes(app: Express) {
         return res.status(401).json({ error: "Authorization token required" });
       }
 
-      // Convert query parameters for Pointify API
+      // Convert query parameters for ReggyPOS API
       const queryParams = new URLSearchParams();
       if (req.query.shop) {
         queryParams.set('shop', req.query.shop as string);
       }
       
-      // Add filter parameters to Pointify API call
+      // Add filter parameters to ReggyPOS API call
       if (req.query.category) {
         queryParams.set('category', req.query.category as string);
       }
@@ -49,7 +49,7 @@ export function registerExpenseRoutes(app: Express) {
       const endpoint = `/expenses?${queryParams.toString()}`;
       console.log('Fetching expenses with endpoint:', endpoint);
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -76,7 +76,7 @@ export function registerExpenseRoutes(app: Express) {
       }
 
       const { id } = req.params;
-      const data = await makePointifyRequest(`/expenses/${id}`, {
+      const data = await makeReggyPOSRequest(`/expenses/${id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -95,13 +95,13 @@ export function registerExpenseRoutes(app: Express) {
         return res.status(401).json({ error: "Authorization token required" });
       }
 
-      // Convert query parameters for Pointify API
+      // Convert query parameters for ReggyPOS API
       const queryParams = new URLSearchParams();
       if (req.query.shop) {
         queryParams.set('shop', req.query.shop as string);
       }
       
-      // Add filter parameters to Pointify API call
+      // Add filter parameters to ReggyPOS API call
       if (req.query.category) {
         queryParams.set('category', req.query.category as string);
       }
@@ -125,7 +125,7 @@ export function registerExpenseRoutes(app: Express) {
       const endpoint = `/expenses/stats/summary/analysis?${queryParams.toString()}`;
       console.log('Fetching expense stats with endpoint:', endpoint);
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -185,7 +185,7 @@ export function registerExpenseRoutes(app: Express) {
 
       console.log('Creating expense:', expensePayload);
 
-      const data = await makePointifyRequest("/expenses", {
+      const data = await makeReggyPOSRequest("/expenses", {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(expensePayload)
@@ -234,7 +234,7 @@ export function registerExpenseRoutes(app: Express) {
 
       console.log('Updating expense:', id, expensePayload);
 
-      const data = await makePointifyRequest(`/expenses/${id}`, {
+      const data = await makeReggyPOSRequest(`/expenses/${id}`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(expensePayload)
@@ -259,7 +259,7 @@ export function registerExpenseRoutes(app: Express) {
       
       console.log('Deleting expense:', id);
 
-      const data = await makePointifyRequest(`/expenses/${id}`, {
+      const data = await makeReggyPOSRequest(`/expenses/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });

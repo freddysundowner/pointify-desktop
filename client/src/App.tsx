@@ -279,7 +279,7 @@ function AppContent() {
   // Removed server error page - let app load normally even if API is down
 
   if (isLoading) {
-    return <FullScreenSpinner label="Loading Pointify..." />;
+    return <FullScreenSpinner label="Loading ReggyPOS..." />;
   }
 
   return (

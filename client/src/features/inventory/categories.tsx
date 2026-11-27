@@ -33,7 +33,7 @@ interface Shop {
 /**
  * Category management page.
  *
- * The upstream Pointify backend stores ONE shop per category record, so a
+ * The upstream ReggyPOS backend stores ONE shop per category record, so a
  * category that should exist in several shops is represented by one record
  * per shop (same name, different shop). This page groups records by name so
  * the user sees a single row per category with shop badges, and assigning a

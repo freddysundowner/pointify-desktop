@@ -1,8 +1,8 @@
 import type { Express } from "express";
-import { makePointifyRequest, POINTIFY_ONLINE_API_BASE } from "../config.js";
+import { makeReggyPOSRequest, REGGYPOS_ONLINE_API_BASE } from "../config.js";
 import multer from "multer";
 
-// Product images are stored by the Pointify API itself (under a per-shop
+// Product images are stored by the ReggyPOS API itself (under a per-shop
 // folder, named after the product id). Files are held in memory only long
 // enough to forward them upstream.
 const productImageUpload = multer({
@@ -41,7 +41,7 @@ export function registerProductRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/api/v2/products/list?${queryParams.toString()}`;
 
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
       res.json(data);
@@ -71,7 +71,7 @@ export function registerProductRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/product?${queryParams.toString()}`;
 
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
       res.json(data);
@@ -115,7 +115,7 @@ export function registerProductRoutes(app: Express) {
         `Fetching products for shop ${shopId} with attendant ${attendantId}`,
       );
 
-      // Use the correct Pointify API endpoint structure
+      // Use the correct ReggyPOS API endpoint structure
       const queryParams = new URLSearchParams({
         page: "1",
         reason: "",
@@ -133,7 +133,7 @@ export function registerProductRoutes(app: Express) {
         adminid: attendantId,
       });
 
-      const data = await makePointifyRequest(
+      const data = await makeReggyPOSRequest(
         `/product?${queryParams.toString()}`,
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -188,7 +188,7 @@ export function registerProductRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/product/category?${queryParams.toString()}`;
 
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -223,7 +223,7 @@ export function registerProductRoutes(app: Express) {
       if (!Array.isArray(productIds) || productIds.length === 0 || !productCategoryId) {
         return res.status(400).json({ error: "productIds array and productCategoryId are required" });
       }
-      const data = await makePointifyRequest("/api/v2/products/bulk/update", {
+      const data = await makeReggyPOSRequest("/api/v2/products/bulk/update", {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -255,7 +255,7 @@ export function registerProductRoutes(app: Express) {
       if (!token) {
         return res.status(401).json({ error: "Authorization token required" });
       }
-      const data = await makePointifyRequest(`/product/category/${req.params.id}`, {
+      const data = await makeReggyPOSRequest(`/product/category/${req.params.id}`, {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify(req.body),
@@ -273,7 +273,7 @@ export function registerProductRoutes(app: Express) {
       if (!token) {
         return res.status(401).json({ error: "Authorization token required" });
       }
-      const data = await makePointifyRequest(`/product/category/${req.params.id}`, {
+      const data = await makeReggyPOSRequest(`/product/category/${req.params.id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -292,7 +292,7 @@ export function registerProductRoutes(app: Express) {
       }
 
       const { id } = req.params;
-      const data = await makePointifyRequest(`/product/${id}`, {
+      const data = await makeReggyPOSRequest(`/product/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -326,7 +326,7 @@ export function registerProductRoutes(app: Express) {
         return res.status(401).json({ error: "Authorization token required" });
       }
 
-      const data: any = await makePointifyRequest("/api/v2/products/bulk/add", {
+      const data: any = await makeReggyPOSRequest("/api/v2/products/bulk/add", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -371,7 +371,7 @@ export function registerProductRoutes(app: Express) {
         return res.status(401).json({ error: "Authorization token required" });
       }
 
-      const data = await makePointifyRequest("/product", {
+      const data = await makeReggyPOSRequest("/product", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify(req.body),
@@ -404,7 +404,7 @@ export function registerProductRoutes(app: Express) {
       }
 
       const { id } = req.params;
-      const data = await makePointifyRequest(`/product/bundle/items/${id}`, {
+      const data = await makeReggyPOSRequest(`/product/bundle/items/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -443,13 +443,13 @@ export function registerProductRoutes(app: Express) {
       console.log("Bundle field in payload:", req.body.bundle);
       console.log("Items field in payload:", req.body.items);
 
-      const data = await makePointifyRequest(`/product/${id}`, {
+      const data = await makeReggyPOSRequest(`/product/${id}`, {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify(req.body),
       });
 
-      console.log("Pointify API response:", JSON.stringify(data, null, 2));
+      console.log("ReggyPOS API response:", JSON.stringify(data, null, 2));
       console.log("=== END PRODUCT UPDATE DEBUG ===");
 
       res.json(data);
@@ -470,7 +470,7 @@ export function registerProductRoutes(app: Express) {
     }
   });
 
-  // Upload / replace a product's image. Forwards the file to the Pointify API
+  // Upload / replace a product's image. Forwards the file to the ReggyPOS API
   // (POST /product/image/:id), which stores it at
   // uploads/shops/<shopId>/<productId>.<ext> and saves the URL on the product,
   // so deleting the product or shop also deletes the file.
@@ -498,7 +498,7 @@ export function registerProductRoutes(app: Express) {
           file.originalname,
         );
         const upstream = await fetch(
-          `${POINTIFY_ONLINE_API_BASE}/product/image/${encodeURIComponent(req.params.id)}`,
+          `${REGGYPOS_ONLINE_API_BASE}/product/image/${encodeURIComponent(req.params.id)}`,
           {
             method: "POST",
             headers: { Authorization: `Bearer ${token}` },
@@ -535,7 +535,7 @@ export function registerProductRoutes(app: Express) {
       const { id } = req.params;
       console.log(`Fetching bundle items for product ID: ${id}`);
 
-      const data = await makePointifyRequest(`/product/bundle/items/${id}`, {
+      const data = await makeReggyPOSRequest(`/product/bundle/items/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -572,7 +572,7 @@ export function registerProductRoutes(app: Express) {
       const createEndpoint = createQuery
         ? `/product/category?${createQuery}`
         : "/product/category";
-      const data = await makePointifyRequest(createEndpoint, {
+      const data = await makeReggyPOSRequest(createEndpoint, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify(req.body),
@@ -627,7 +627,7 @@ export function registerProductRoutes(app: Express) {
 
       const endpoint = `/history/product/stock/${productId}?${queryParams.toString()}`;
 
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -672,7 +672,7 @@ export function registerProductRoutes(app: Express) {
 
       const endpoint = `/history/product/sales/${productId}?${queryParams.toString()}`;
 
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -712,7 +712,7 @@ export function registerProductRoutes(app: Express) {
 
       const endpoint = `/history/product/summary/${productId}?${queryParams.toString()}`;
 
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -753,7 +753,7 @@ export function registerProductRoutes(app: Express) {
 
       const endpoint = `/product/history/product?${queryParams.toString()}`;
 
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -797,7 +797,7 @@ export function registerProductRoutes(app: Express) {
 
       const endpoint = `/history/product/purchases/${productId}?${queryParams.toString()}`;
 
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -831,7 +831,7 @@ export function registerProductRoutes(app: Express) {
 
       const endpoint = `/history/product/stock-out/${productId}?${queryParams.toString()}`;
 
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -865,7 +865,7 @@ export function registerProductRoutes(app: Express) {
 
       const endpoint = `/badstock?${queryParams.toString()}`;
 
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -889,7 +889,7 @@ export function registerProductRoutes(app: Express) {
       if (!Array.isArray(products) || products.length === 0) {
         return res.status(400).json({ error: "products array is required" });
       }
-      const data = await makePointifyRequest("/product/import/products", {
+      const data = await makeReggyPOSRequest("/product/import/products", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -929,7 +929,7 @@ export function registerProductRoutes(app: Express) {
         ? ids.filter((id): id is string => typeof id === "string" && id.length > 0)
         : [];
 
-      // Pointify's bulk DELETE endpoint rejects even small JSON payloads with
+      // ReggyPOS's bulk DELETE endpoint rejects even small JSON payloads with
       // HTTP 413. For "Delete All", resolve IDs first and use the established
       // per-product delete contract instead.
       if (productIds.length === 0) {
@@ -942,7 +942,7 @@ export function registerProductRoutes(app: Express) {
             shop: shopId,
             useWarehouse: String(Boolean(useWarehouse)),
           });
-          const productPage = await makePointifyRequest(
+          const productPage = await makeReggyPOSRequest(
             `/api/v2/products/list?${params.toString()}`,
             { headers: { Authorization: `Bearer ${token}` } },
           );
@@ -969,7 +969,7 @@ export function registerProductRoutes(app: Express) {
           useWarehouse: String(Boolean(useWarehouse)),
         });
         try {
-          await makePointifyRequest(
+          await makeReggyPOSRequest(
             `/product/${encodeURIComponent(productId)}?${params.toString()}`,
             {
               method: "DELETE",
@@ -1026,7 +1026,7 @@ export function registerProductRoutes(app: Express) {
         query.set("useWarehouse", req.query.useWarehouse);
       }
       const endpoint = `/product/${id}${query.size ? `?${query.toString()}` : ""}`;
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -1062,7 +1062,7 @@ export function registerProductRoutes(app: Express) {
         return res.status(400).json({ error: "shopId parameter is required" });
       }
 
-      const data = await makePointifyRequest(`/suppliers?shopId=${shopId}`, {
+      const data = await makeReggyPOSRequest(`/suppliers?shopId=${shopId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -1103,7 +1103,7 @@ export function registerProductRoutes(app: Express) {
         });
       }
 
-      const data = await makePointifyRequest(`/suppliers`, {
+      const data = await makeReggyPOSRequest(`/suppliers`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -1153,7 +1153,7 @@ export function registerProductRoutes(app: Express) {
         JSON.stringify(req.body, null, 2),
       );
 
-      const data = await makePointifyRequest("/transfer/shop/transfer", {
+      const data = await makeReggyPOSRequest("/transfer/shop/transfer", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify(req.body),
@@ -1222,8 +1222,8 @@ export function registerProductRoutes(app: Express) {
         before,
       });
 
-      // Forward the payload directly to Pointify API
-      const data = await makePointifyRequest(`/product/adjust/${id}`, {
+      // Forward the payload directly to ReggyPOS API
+      const data = await makeReggyPOSRequest(`/product/adjust/${id}`, {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify({
@@ -1280,7 +1280,7 @@ export function registerProductRoutes(app: Express) {
       const endpoint = `/product/adjust/${id}?${queryParams.toString()}`;
       console.log("Adjustment history endpoint:", endpoint);
 
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
 

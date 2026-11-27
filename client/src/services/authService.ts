@@ -94,31 +94,31 @@ export class AuthService {
     const mockUsers = {
       admin: {
         id: '1',
-        email: 'admin@pointify.com',
+        email: 'admin@example.com',
         name: 'System Administrator',
         role: 'admin',
       },
       manager: {
         id: '2',
-        email: 'manager@pointify.com', 
+        email: 'manager@example.com', 
         name: 'Store Manager',
         role: 'manager',
       },
       supervisor: {
         id: '3',
-        email: 'supervisor@pointify.com',
+        email: 'supervisor@example.com',
         name: 'Floor Supervisor', 
         role: 'supervisor',
       },
       cashier: {
         id: '4',
-        email: 'cashier@pointify.com',
+        email: 'cashier@example.com',
         name: 'Sales Cashier',
         role: 'cashier',
       },
       stock_clerk: {
         id: '5',
-        email: 'stock@pointify.com',
+        email: 'stock@example.com',
         name: 'Stock Clerk',
         role: 'stock_clerk',
       },

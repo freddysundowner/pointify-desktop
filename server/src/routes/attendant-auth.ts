@@ -1,5 +1,5 @@
 import { Express, Request, Response } from 'express';
-import { makePointifyRequest } from '../config.js';
+import { makeReggyPOSRequest } from '../config.js';
 import { mintAttendantToken, verifyAttendantToken } from '../lib/attendant-token.js';
 
 export function registerAttendantAuthRoutes(app: Express) {
@@ -16,15 +16,15 @@ export function registerAttendantAuthRoutes(app: Express) {
         });
       }
 
-      // Use actual Pointify API for attendant authentication - map uniqueDigits to uid
+      // Use actual ReggyPOS API for attendant authentication - map uniqueDigits to uid
       const payload = {
         uid: uniqueDigits,
         password: password
       };
       
-      console.log('Sending to Pointify API:', payload);
+      console.log('Sending to ReggyPOS API:', payload);
       
-      let loginResponse:any = await makePointifyRequest('/attendants/login', {
+      let loginResponse:any = await makeReggyPOSRequest('/attendants/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -42,7 +42,7 @@ export function registerAttendantAuthRoutes(app: Express) {
       // Fetch actual permissions from database instead of hardcoded values
       let attendant: any;
       try {
-        attendant = await makePointifyRequest(`/attendants/${loginResponse.userdata._id}`, {
+        attendant = await makeReggyPOSRequest(`/attendants/${loginResponse.userdata._id}`, {
           method: 'GET',
           headers: { Authorization: `Bearer ${loginResponse.token}` }
         });
@@ -51,7 +51,7 @@ export function registerAttendantAuthRoutes(app: Express) {
       }
 
 
-      console.log('Pointify API response:', attendant?.shopId);
+      console.log('ReggyPOS API response:', attendant?.shopId);
 
 
       // The upstream returns an error body (not a throw) when it rejects the
@@ -130,7 +130,7 @@ export function registerAttendantAuthRoutes(app: Express) {
         });
       }
 
-      let loginResponse: any = await makePointifyRequest('/attendants/login/pin', {
+      let loginResponse: any = await makeReggyPOSRequest('/attendants/login/pin', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -147,7 +147,7 @@ export function registerAttendantAuthRoutes(app: Express) {
       let attendant: any = loginResponse.attendant || loginResponse.userdata;
       if (!attendant?.permissions) {
         try {
-          attendant = await makePointifyRequest(`/attendants/${attendant?._id}`, {
+          attendant = await makeReggyPOSRequest(`/attendants/${attendant?._id}`, {
             method: 'GET',
             headers: { Authorization: `Bearer ${loginResponse.token}` }
           });
@@ -239,7 +239,7 @@ export function registerAttendantAuthRoutes(app: Express) {
       // 1. Password login (/api/auth/attendant/login) mints its own token —
       //    a base64-encoded JSON blob — which decodes cleanly here.
       // 2. Restaurant-mode PIN login (/api/attendant/login/pin) passes through
-      //    Pointify's own opaque token as-is (a real JWT). Buffer.from(jwt,'base64')
+      //    ReggyPOS's own opaque token as-is (a real JWT). Buffer.from(jwt,'base64')
       //    silently strips the '.' separators and concatenates header+payload+
       //    signature bytes, so JSON.parse succeeds on the header's `{...}` and then
       //    chokes on the payload bytes right after — "Unexpected non-whitespace
@@ -264,14 +264,14 @@ export function registerAttendantAuthRoutes(app: Express) {
 
       console.log('Refreshing attendant data for ID:', decoded.attendantId);
       
-      // Fetch actual permissions from Pointify API using direct attendant endpoint
+      // Fetch actual permissions from ReggyPOS API using direct attendant endpoint
       try {
         // Try direct attendant fetch first (more reliable for getting updated permissions)
         let freshAttendant;
         try {
           const upstreamAuth: Record<string, string> =
             typeof decoded.upstreamToken === 'string' ? { Authorization: `Bearer ${decoded.upstreamToken}` } : {};
-          freshAttendant = await makePointifyRequest(`/attendants/${decoded.attendantId}`, {
+          freshAttendant = await makeReggyPOSRequest(`/attendants/${decoded.attendantId}`, {
             method: 'GET',
             headers: upstreamAuth
           });
@@ -284,7 +284,7 @@ export function registerAttendantAuthRoutes(app: Express) {
           const adminId = decoded.adminId;
           
           const queryParams = new URLSearchParams({ shopId, adminId });
-          const attendantsResponse = await makePointifyRequest(`/attendants/shop/filter?${queryParams.toString()}`, {
+          const attendantsResponse = await makeReggyPOSRequest(`/attendants/shop/filter?${queryParams.toString()}`, {
             method: 'GET',
             headers: typeof decoded.upstreamToken === 'string' ? { Authorization: `Bearer ${decoded.upstreamToken}` } : {}
           });

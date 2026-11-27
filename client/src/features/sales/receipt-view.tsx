@@ -286,7 +286,6 @@ ${saleData.outstandingBalance > 0 && saleData.status.toUpperCase() !== "COMPLETE
   </div>
 </div>
 <div class="center small" style="margin-top:12px">${saleData.shop.receipt_footer || "Thank you for your business!"}</div>
-<div class="center" style="font-size:10px;color:#aaa;margin-top:4px">store.pointifypos.com</div>
 </div></body></html>`;
 
   const handleKitchenPrint = async () => {
@@ -422,7 +421,7 @@ ${saleData.items.map((item: any) =>
           }
           toast({
             title: "Print Agent Not Running",
-            description: "Start the Pointify Print Agent on this computer to print to the network printer. Opening the browser print dialog instead.",
+            description: "Start the ReggyPOS Print Agent on this computer to print to the network printer. Opening the browser print dialog instead.",
             variant: "destructive",
           });
           openReceiptWindow(true);
@@ -781,7 +780,6 @@ ${saleData.items.map((item: any) =>
               {/* Footer */}
               <div className="text-center mt-3 space-y-0.5">
                 <div className="text-xs text-gray-600">{saleData.shop.receipt_footer || "Thank you for your business!"}</div>
-                <div className="text-xs text-gray-400">store.pointifypos.com</div>
               </div>
             </div>
 

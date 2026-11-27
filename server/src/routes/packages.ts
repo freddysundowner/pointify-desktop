@@ -1,5 +1,5 @@
 import { Express, Request, Response } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 export function registerPackageRoutes(app: Express) {
   // Get packages with pagination
@@ -8,7 +8,7 @@ export function registerPackageRoutes(app: Express) {
       const { page = 1, limit = 20, id } = req.query;
       const idParam = id ? `&id=${id}` : '';
       
-      const data = await makePointifyRequest(`/packages?page=${page}&limit=${limit}${idParam}`, {
+      const data = await makeReggyPOSRequest(`/packages?page=${page}&limit=${limit}${idParam}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json'
@@ -32,7 +32,7 @@ export function registerPackageRoutes(app: Express) {
     try {
       const { id } = req.params;
       
-      const data = await makePointifyRequest(`/packages/${id}`, {
+      const data = await makeReggyPOSRequest(`/packages/${id}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json'

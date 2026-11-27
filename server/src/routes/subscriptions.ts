@@ -1,5 +1,5 @@
 import { Express, Request, Response } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 export function registerSubscriptionRoutes(app: Express) {
   // Create/renew subscription
@@ -23,7 +23,7 @@ export function registerSubscriptionRoutes(app: Express) {
         });
       }
 
-      // Prepare payload for Pointify API
+      // Prepare payload for ReggyPOS API
       const subscriptionPayload = {
         userId,
         shops,
@@ -37,8 +37,8 @@ export function registerSubscriptionRoutes(app: Express) {
 
       console.log('Creating subscription with payload:', subscriptionPayload);
 
-      // Make request to Pointify API
-      const subscriptionData = await makePointifyRequest('/subscriptions', {
+      // Make request to ReggyPOS API
+      const subscriptionData = await makeReggyPOSRequest('/subscriptions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -62,7 +62,7 @@ export function registerSubscriptionRoutes(app: Express) {
     try {
       const { userId } = req.params;
 
-      const subscriptions = await makePointifyRequest(`/subscriptions/user/${userId}`, {
+      const subscriptions = await makeReggyPOSRequest(`/subscriptions/user/${userId}`, {
         method: 'GET'
       });
 
@@ -81,7 +81,7 @@ export function registerSubscriptionRoutes(app: Express) {
     try {
       const { id } = req.params;
 
-      const subscription = await makePointifyRequest(`/subscriptions/${id}`, {
+      const subscription = await makeReggyPOSRequest(`/subscriptions/${id}`, {
         method: 'GET'
       });
 
@@ -114,7 +114,7 @@ export function registerSubscriptionRoutes(app: Express) {
 
       console.log('Confirming payment with payload:', confirmPayload);
 
-      const confirmationResult = await makePointifyRequest('/payment/subscribe/confirm', {
+      const confirmationResult = await makeReggyPOSRequest('/payment/subscribe/confirm', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -149,7 +149,7 @@ export function registerSubscriptionRoutes(app: Express) {
       console.log('Creating new subscription request to trigger fresh M-Pesa push');
       
       // Get the original subscription to recreate the request
-      const originalSubscription = await makePointifyRequest(`/subscriptions/${subscriptionid}`, {
+      const originalSubscription = await makeReggyPOSRequest(`/subscriptions/${subscriptionid}`, {
         method: 'GET'
       });
       
@@ -173,7 +173,7 @@ export function registerSubscriptionRoutes(app: Express) {
       
       console.log('Recreating subscription with payload:', recreatePayload);
       
-      const resendResult = await makePointifyRequest('/subscriptions', {
+      const resendResult = await makeReggyPOSRequest('/subscriptions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

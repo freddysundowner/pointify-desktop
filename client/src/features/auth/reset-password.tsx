@@ -119,7 +119,7 @@ export default function ResetPassword() {
             <div>
               <CardTitle className="text-2xl font-bold text-gray-900">Set New Password</CardTitle>
               <CardDescription className="text-gray-600 mt-2">
-                Create a strong password for your Pointify account
+                Create a strong password for your ReggyPOS account
               </CardDescription>
             </div>
           </CardHeader>
@@ -234,7 +234,7 @@ export default function ResetPassword() {
         {/* Footer */}
         <div className="mt-8 text-center">
           <p className="text-xs text-gray-400">
-            © 2026 Pointify. All rights reserved.
+            © 2026 ReggyPOS. All rights reserved.
           </p>
         </div>
       </div>

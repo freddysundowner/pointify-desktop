@@ -1,8 +1,0 @@
-{
-  "type": "WEBUSB",
-  "interface": "",
-  "port": 9100,
-  "baudRate": 9600,
-  "width": 42,
-  "characterSet": "PC437_USA"
-}

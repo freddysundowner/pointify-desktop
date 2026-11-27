@@ -20,7 +20,7 @@ const DEFAULT_TEMPLATE =
 
 const SAMPLE_DATA = {
   name: "John",
-  shop: "Pointify Store",
+  shop: "ReggyPOS Store",
   amount: "KES 2,500",
   receipt: "A102",
   receipt_url: "https://ptfy.link/A102",
@@ -44,7 +44,7 @@ export default function SmsSettingsPage() {
   const { selectedShopId, selectedShopData } = useSelector((state: RootState) => state.shop);
 
   const [smsEnabled, setSmsEnabled] = useState(false);
-  const [senderName, setSenderName] = useState("POINTIFY");
+  const [senderName, setSenderName] = useState("REGGYPOS");
   const [template, setTemplate] = useState(DEFAULT_TEMPLATE);
 
   // Top-up dialog state
@@ -74,7 +74,7 @@ export default function SmsSettingsPage() {
     if (shopData) {
       const adminData = shopData.adminId;
       setSmsEnabled(shopData.saleSmsEnabled ?? adminData?.saleSmsEnabled ?? false);
-      setSenderName(shopData.saleSmsSender || adminData?.saleSmsSender || "POINTIFY");
+      setSenderName(shopData.saleSmsSender || adminData?.saleSmsSender || "REGGYPOS");
       setTemplate(shopData.saleSmsTemplate || adminData?.saleSmsTemplate || DEFAULT_TEMPLATE);
     }
   }, [shopData]);
@@ -259,7 +259,7 @@ export default function SmsSettingsPage() {
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
                     disabled={!smsEnabled}
-                    placeholder="e.g. POINTIFY"
+                    placeholder="e.g. REGGYPOS"
                     maxLength={11}
                     className="text-sm h-8 disabled:opacity-50"
                   />

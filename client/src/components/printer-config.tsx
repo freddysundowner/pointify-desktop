@@ -217,7 +217,7 @@ export function PrinterConfigDialog() {
         if (status.config?.type === 'TCP') {
           throw new Error(
             (data.message || 'Test failed') +
-            " — for network printers, the Pointify Print Agent must be running on this computer (see the agent folder / ask your provider)."
+            " — for network printers, the ReggyPOS Print Agent must be running on this computer (see the agent folder / ask your provider)."
           );
         }
         throw new Error(data.message || 'Test failed');
@@ -348,7 +348,7 @@ export function PrinterConfigDialog() {
                     </Badge>
                   ) : null}
                   <span className="text-xs text-muted-foreground">
-                    Network printing needs the Pointify Print Agent running on this computer.
+                    Network printing needs the ReggyPOS Print Agent running on this computer.
                   </span>
                 </div>
               </div>

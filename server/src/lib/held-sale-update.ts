@@ -11,7 +11,7 @@ const saleUpdateQueues = new Map<string, Promise<void>>();
 /**
  * Serializes updates to one sale within this Node process. This closes the
  * check-then-write race for requests handled by the same server instance.
- * The authoritative Pointify API must still enforce the revision atomically
+ * The authoritative ReggyPOS API must still enforce the revision atomically
  * to protect callers that bypass this proxy or deployments with >1 instance.
  */
 export async function withSaleUpdateLock<T>(
@@ -123,7 +123,7 @@ const normalizedItems = (value: any): Array<Record<string, string>> | null => {
         ),
         salesnote: normalizedText(item?.salesnote),
       };
-      // Pointify's update endpoint does not accept inventory for legacy sales.
+      // ReggyPOS's update endpoint does not accept inventory for legacy sales.
       // Preserve and compare it only for callers that explicitly send it.
       if (item?.inventory !== undefined || item?.inventoryId !== undefined) {
         normalized.inventory = getEntityId(item?.inventory ?? item?.inventoryId);
@@ -167,7 +167,7 @@ const normalizedInventoriesByProduct = (
 };
 
 /**
- * Legacy Pointify sales can omit updatedAt entirely. For those records the
+ * Legacy ReggyPOS sales can omit updatedAt entirely. For those records the
  * proxy issues a deterministic revision token based on every sale field that
  * the resumed POS flow can persist. It is a stale-write guard, not a substitute
  * for an atomic upstream compare-and-set.

@@ -147,7 +147,7 @@ export default function BookingsPage({ view = "rooms" }: { view?: "rooms" | "boo
   const [isSavingDates, setIsSavingDates] = useState(false);
 
   // Rooms are their OWN records in the standalone guest-house module —
-  // NOT products or services. They live on the main Pointify backend.
+  // NOT products or services. They live on the main ReggyPOS backend.
   const { data: rooms = [], isLoading: roomsLoading } = useQuery<Room[]>({
     // Always refetch on page open — the room grid's vacant/occupied state must
     // reflect the latest data, not the app-wide 5-minute cache.
@@ -619,7 +619,7 @@ export default function BookingsPage({ view = "rooms" }: { view?: "rooms" | "boo
 
         {isError && (
           <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800" data-testid="banner-bookings-unavailable">
-            The booking service is not available on the main Pointify server yet. Bookings will work
+            The booking service is not available on the main ReggyPOS server yet. Bookings will work
             once the backend team adds the endpoints described in <span className="font-mono">BOOKINGS_API_SPEC.md</span>.
           </div>
         )}

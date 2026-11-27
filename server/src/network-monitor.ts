@@ -78,7 +78,7 @@ class NetworkMonitor extends EventEmitter {
         'google.com',
         'cloudflare.com',
         '8.8.8.8',
-        'dev.pointifypos.com'
+        new URL(process.env.REGGYPOS_API_URL || 'http://localhost:3000').hostname
       ];
 
       const promises = hosts.map(host => 

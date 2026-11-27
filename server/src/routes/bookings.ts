@@ -1,5 +1,5 @@
 import type { Express, Request, Response } from "express";
-import { makeOnlinePointifyRequest } from "../config.js";
+import { makeOnlineReggyPOSRequest } from "../config.js";
 
 const extractToken = (req: Request): string | null => {
   const authHeader = req.headers.authorization;
@@ -10,7 +10,7 @@ const extractToken = (req: Request): string | null => {
 };
 
 // Thin proxy for the standalone Guest House module (rooms + bookings).
-// All data lives on the main Pointify backend (Node + MongoDB) — see
+// All data lives on the main ReggyPOS backend (Node + MongoDB) — see
 // BOOKINGS_API_SPEC.md at the project root for the endpoint contract.
 // Rooms are their OWN collection (not products) and check-out payments are
 // recorded on the booking itself (never as a POS sale).
@@ -35,9 +35,9 @@ export function registerBookingRoutes(app: Express) {
         options.body = JSON.stringify(req.body);
       }
       // All requests go straight to the online upstream. The shared
-      // makePointifyRequest graceful fallback can mask failures as an empty
+      // makeReggyPOSRequest graceful fallback can mask failures as an empty
       // 200 — unacceptable here: a failed save must never look saved.
-      const data: any = await makeOnlinePointifyRequest(endpoint, options);
+      const data: any = await makeOnlineReggyPOSRequest(endpoint, options);
       if (data && data.success === false && data.httpStatus) {
         return res.status(data.httpStatus).json(data);
       }
@@ -72,7 +72,7 @@ export function registerBookingRoutes(app: Express) {
       if (!token) {
         return res.status(401).json({ error: "Authorization token required" });
       }
-      const data: any = await makeOnlinePointifyRequest(`/booking${qs ? `?${qs}` : ""}`, {
+      const data: any = await makeOnlineReggyPOSRequest(`/booking${qs ? `?${qs}` : ""}`, {
         method: "GET",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -124,7 +124,7 @@ export function registerBookingRoutes(app: Express) {
 
       // 1) Prefer a native upstream stats endpoint if it exists.
       try {
-        const upstream: any = await makeOnlinePointifyRequest(
+        const upstream: any = await makeOnlineReggyPOSRequest(
           `/booking/stats?shop=${shop}&from=${from}&to=${to}`,
           auth
         );
@@ -138,8 +138,8 @@ export function registerBookingRoutes(app: Express) {
 
       // 2) Compute from the raw lists.
       const [bookingsRaw, roomsRaw]: any[] = await Promise.all([
-        makeOnlinePointifyRequest(`/booking?shop=${shop}`, auth),
-        makeOnlinePointifyRequest(`/room?shop=${shop}`, auth),
+        makeOnlineReggyPOSRequest(`/booking?shop=${shop}`, auth),
+        makeOnlineReggyPOSRequest(`/room?shop=${shop}`, auth),
       ]);
       const bookings: any[] = Array.isArray(bookingsRaw)
         ? bookingsRaw

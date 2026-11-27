@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 const extractToken = (req: any) => {
   const authHeader = req.headers.authorization;
@@ -33,7 +33,7 @@ export function registerPaymentRoutes(app: Express) {
       if (toDate)   params.set("toDate",   toDate as string);
 
       const data = await withTimeout(
-        makePointifyRequest(`/customers/payments?${params.toString()}`, {
+        makeReggyPOSRequest(`/customers/payments?${params.toString()}`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
         PAYMENTS_TIMEOUT_MS

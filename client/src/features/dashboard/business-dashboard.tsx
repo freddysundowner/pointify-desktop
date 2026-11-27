@@ -409,7 +409,7 @@ export default function BusinessDashboard() {
                     Subscription Expired
                   </h3>
                   <p className="text-sm text-red-700 dark:text-red-300 mb-3">
-                    Your Pointify subscription has expired. Please renew your subscription to continue accessing all features and services.
+                    Your ReggyPOS subscription has expired. Please renew your subscription to continue accessing all features and services.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-2">
                     <Link href="/subscription">

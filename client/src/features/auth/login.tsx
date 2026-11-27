@@ -51,7 +51,7 @@ export default function Login() {
             </div>
             <Button
               variant="ghost"
-              onClick={() => window.open("https://pointifypos.com/shops", "_blank")}
+              onClick={() => window.open(import.meta.env.VITE_SHOPS_URL || "/", "_blank")}
               className="w-full text-gray-600 hover:text-purple-600 hover:bg-purple-50 transition-all duration-200"
             >
               <MapPin className="w-4 h-4 mr-2" />
@@ -59,7 +59,7 @@ export default function Login() {
             </Button>
           </div>
           <div className="mt-16 text-center">
-            <p className="text-xs text-gray-400">© 2026 Pointify. All rights reserved.</p>
+            <p className="text-xs text-gray-400">© 2026 ReggyPOS. All rights reserved.</p>
           </div>
         </div>
       </div>
@@ -74,7 +74,7 @@ export default function Login() {
             <text x="24" y="36" textAnchor="middle" fontSize="32" fontWeight="900" fill="white" fontFamily="-apple-system,Arial,sans-serif">P</text>
           </svg>
         </div>
-        <h1 style={{ margin: 0, fontSize: 36, fontWeight: 800, color: "white", letterSpacing: -0.5, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>Pointify</h1>
+        <h1 style={{ margin: 0, fontSize: 36, fontWeight: 800, color: "white", letterSpacing: -0.5, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>ReggyPOS</h1>
         <p style={{ margin: "8px 0 0", fontSize: 15, color: "rgba(255,255,255,0.75)", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>An enterprise at your hand.</p>
       </div>
       <div style={{ padding: "0 24px 32px", display: "flex", flexDirection: "column", gap: 12 }}>
@@ -109,13 +109,13 @@ export default function Login() {
           </div>
         </button>
         <button
-          onClick={() => window.open("https://pointifypos.com/shops", "_blank")}
+          onClick={() => window.open(import.meta.env.VITE_SHOPS_URL || "/", "_blank")}
           style={{ width: "100%", padding: "12px", borderRadius: 12, border: "none", background: "transparent", color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: 500, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif", WebkitTapHighlightColor: "transparent" }}
         >
           <MapPin style={{ width: 14, height: 14 }} />
           Shops Around You
         </button>
-        <p style={{ margin: "4px 0 0", textAlign: "center", fontSize: 11, color: "rgba(255,255,255,0.35)", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>© 2026 Pointify. All rights reserved.</p>
+        <p style={{ margin: "4px 0 0", textAlign: "center", fontSize: 11, color: "rgba(255,255,255,0.35)", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>© 2026 ReggyPOS. All rights reserved.</p>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 const extractToken = (req: any): string | null => {
   const authHeader = req.headers.authorization;
@@ -14,7 +14,7 @@ export function registerAccompanimentRoutes(app: Express) {
       if (!token) return res.status(401).json({ error: "Unauthorized" });
 
       const { shopId } = req.params;
-      const data = await makePointifyRequest(`/accompaniment/shop/${shopId}`, {
+      const data = await makeReggyPOSRequest(`/accompaniment/shop/${shopId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       res.json(data);
@@ -34,7 +34,7 @@ export function registerAccompanimentRoutes(app: Express) {
       const { shopId } = req.query;
       const qs = shopId ? `?shopId=${shopId}` : "";
 
-      const data = await makePointifyRequest(
+      const data = await makeReggyPOSRequest(
         `/accompaniment/${productId}${qs}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -52,7 +52,7 @@ export function registerAccompanimentRoutes(app: Express) {
       if (!token) return res.status(401).json({ error: "Unauthorized" });
 
       const { productId } = req.params;
-      const data = await makePointifyRequest(`/accompaniment/${productId}`, {
+      const data = await makeReggyPOSRequest(`/accompaniment/${productId}`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -77,7 +77,7 @@ export function registerAccompanimentRoutes(app: Express) {
       const { shopId } = req.query;
       const qs = shopId ? `?shopId=${shopId}` : "";
 
-      const data = await makePointifyRequest(
+      const data = await makeReggyPOSRequest(
         `/accompaniment/${productId}${qs}`,
         {
           method: "DELETE",

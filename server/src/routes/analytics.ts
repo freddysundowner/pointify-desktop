@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest, makePointifyBinaryRequest } from "../config.js";
+import { makeReggyPOSRequest, makeReggyPOSBinaryRequest } from "../config.js";
 
 // Authentication middleware to extract token from Authorization header
 const extractToken = (req: any) => {
@@ -23,7 +23,7 @@ export function registerAnalyticsRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/analysis/stockanalysis/?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       res.json(data);
@@ -57,7 +57,7 @@ export function registerAnalyticsRoutes(app: Express) {
       
       console.log("Fetching stock count analysis:", endpoint);
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       res.json(data);
@@ -90,7 +90,7 @@ export function registerAnalyticsRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/analysis/sales/?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -123,7 +123,7 @@ export function registerAnalyticsRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/analysis/performance/?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -156,7 +156,7 @@ export function registerAnalyticsRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/analysis/customers/?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -189,7 +189,7 @@ export function registerAnalyticsRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/analysis/profit/?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -222,7 +222,7 @@ export function registerAnalyticsRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/analysis/netprofit/?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -268,7 +268,7 @@ export function registerAnalyticsRoutes(app: Express) {
       if (!token) return res.status(401).json({ error: "Authorization token required" });
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/analysis/sales/report?${queryParams.toString()}`;
-      const data = await makePointifyRequest(endpoint, { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await makeReggyPOSRequest(endpoint, { headers: { 'Authorization': `Bearer ${token}` } });
       res.json(data);
     } catch (error: any) {
       res.status(500).json({ error: "Failed to fetch sales report" });
@@ -283,7 +283,7 @@ export function registerAnalyticsRoutes(app: Express) {
       const { shopid } = req.params;
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/product/stockreport/${shopid}?${queryParams.toString()}`;
-      const data = await makePointifyRequest(endpoint, { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await makeReggyPOSRequest(endpoint, { headers: { 'Authorization': `Bearer ${token}` } });
       res.json(data);
     } catch (error: any) {
       res.status(500).json({ error: "Failed to fetch stock report" });
@@ -312,7 +312,7 @@ export function registerAnalyticsRoutes(app: Express) {
 // exports get the same base-URL fallback, timeout, and circuit-breaker
 // behavior as every other route (fail fast during an outage, no hanging).
 async function streamReportDownload(endpoint: string, token: string, res: any) {
-  const response = await makePointifyBinaryRequest(endpoint, {
+  const response = await makeReggyPOSBinaryRequest(endpoint, {
     method: "GET",
     headers: { 'Authorization': `Bearer ${token}` },
   });

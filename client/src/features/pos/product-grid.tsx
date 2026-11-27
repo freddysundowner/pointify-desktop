@@ -1478,7 +1478,7 @@ export default function ProductGrid({
           createdAt: new Date().toISOString().split('T')[0], // YYYY-MM-DD format
           salesnote: (item as any).accompaniments || '',  // accompaniment choices per item
         };
-        // Pointify's established sale-update contract derives inventory from
+        // ReggyPOS's established sale-update contract derives inventory from
         // the existing sale/product. Sending this create-only field for a
         // resumed legacy hold makes the upstream omit it on readback and can
         // falsely reject an otherwise successful update.
@@ -2066,7 +2066,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
 
           <div className="text-center">
             <p className="font-bold text-base leading-tight">
-              {showMobileCart ? 'My Cart' : 'Pointify POS'}
+              {showMobileCart ? 'My Cart' : 'ReggyPOS POS'}
             </p>
             {showMobileCart && (
               <p className="text-purple-200 text-xs">

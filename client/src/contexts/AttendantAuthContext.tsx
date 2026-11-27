@@ -190,7 +190,7 @@ export const AttendantAuthProvider = ({ children }: AttendantAuthProviderProps) 
     
     dispatch(setRefreshing(true));
     try {
-      // Restaurant-mode PIN logins carry Pointify's own opaque token, which the
+      // Restaurant-mode PIN logins carry ReggyPOS's own opaque token, which the
       // server can't decode itself (see attendant-auth.ts verify handler) — so
       // pass the attendantId/shopId/adminId we already have as a fallback the
       // server can use instead of failing the refresh.

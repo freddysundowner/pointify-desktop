@@ -159,7 +159,7 @@ export default function CreatePurchase() {
       // Extract attendant ID properly
       // const attendantId = (admin?.attendantId as any)?._id || admin?.attendantId || admin?._id || null;
 
-      // Map items to Pointify format — index products by name once instead of
+      // Map items to ReggyPOS format — index products by name once instead of
       // scanning the whole catalog per line.
       const productByName = new Map<string, any>();
       for (const p of products as any[]) {

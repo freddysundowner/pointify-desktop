@@ -1,6 +1,6 @@
-# Pointify Print Agent
+# ReggyPOS Print Agent
 
-Lets the Pointify web app print receipts to ESC/POS **network printers** on a
+Lets the ReggyPOS web app print receipts to ESC/POS **network printers** on a
 shop's local network, even though the app itself is hosted in the cloud.
 
 The web app (in the browser at the till) sends the receipt to the agent at
@@ -11,22 +11,22 @@ printer's IP on port 9100.
 
 ### Option A — with Node.js installed
 ```
-node pointify-print-agent.js
+node reggypos-print-agent.js
 ```
 
 ### Option B — single executable (no Node needed on shop PCs)
 Build once on your own machine:
 ```
 npm install -g pkg
-pkg pointify-print-agent.js --targets node18-win-x64,node18-linux-x64 --output pointify-print-agent
+pkg reggypos-print-agent.js --targets node18-win-x64,node18-linux-x64 --output reggypos-print-agent
 ```
-This produces `pointify-print-agent.exe` (Windows) and `pointify-print-agent`
+This produces `reggypos-print-agent.exe` (Windows) and `reggypos-print-agent`
 (Linux). Copy the right one to the shop computer and run it.
 
 ## Start automatically with the computer
 
 ### Windows (easy way)
-Keep `install-startup.bat`, `run-hidden.vbs` and `pointify-print-agent.exe`
+Keep `install-startup.bat`, `run-hidden.vbs` and `reggypos-print-agent.exe`
 in the same folder and double-click `install-startup.bat` once. It registers
 the agent to start automatically at login and starts it right away — with
 **no visible window** (it runs silently in the background).
@@ -35,34 +35,34 @@ the agent to start automatically at login and starts it right away — with
 
 ### Windows (manual)
 1. Press `Win + R`, type `shell:startup`, press Enter.
-2. Copy a shortcut to `pointify-print-agent.exe` into that folder.
+2. Copy a shortcut to `reggypos-print-agent.exe` into that folder.
 
 ### Linux (systemd)
-Create `/etc/systemd/system/pointify-print-agent.service`:
+Create `/etc/systemd/system/reggypos-print-agent.service`:
 ```
 [Unit]
-Description=Pointify Print Agent
+Description=ReggyPOS Print Agent
 After=network.target
 
 [Service]
-ExecStart=/usr/local/bin/pointify-print-agent
+ExecStart=/usr/local/bin/reggypos-print-agent
 Restart=always
 
 [Install]
 WantedBy=multi-user.target
 ```
-Then: `sudo systemctl enable --now pointify-print-agent`
+Then: `sudo systemctl enable --now reggypos-print-agent`
 
-## Using it in Pointify
+## Using it in ReggyPOS
 
 1. Run the agent on the till computer.
-2. In Pointify → printer settings, choose **Network (TCP/IP)**, enter the
+2. In ReggyPOS → printer settings, choose **Network (TCP/IP)**, enter the
    printer's IP (e.g. `192.168.1.2`) and port (`9100`), save.
 3. The settings page shows **"Print agent: connected"** when the agent is
    detected. Press **Test** — a test receipt should print.
 
 Receipts print through the agent automatically whenever it is running.
-If the agent is not running, Pointify falls back to asking the server to
+If the agent is not running, ReggyPOS falls back to asking the server to
 print (which only works when the server is on the same network as the
 printer) and finally to the browser print dialog.
 

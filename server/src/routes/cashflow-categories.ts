@@ -1,5 +1,5 @@
 import { Express, Request, Response } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 export function registerCashflowCategoryRoutes(app: Express) {
   // Get cashflow categories by shop and type
@@ -17,7 +17,7 @@ export function registerCashflowCategoryRoutes(app: Express) {
 
       console.log(`Fetching cashflow categories with endpoint: /cashflowcategory/shop/${shopId}/${type}`);
       
-      const response = await makePointifyRequest(`/cashflowcategory/shop/${shopId}/${type}`, {
+      const response = await makeReggyPOSRequest(`/cashflowcategory/shop/${shopId}/${type}`, {
         method: "GET",
         headers: {
           'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -53,7 +53,7 @@ export function registerCashflowCategoryRoutes(app: Express) {
       let response;
       try {
         console.log(`Attempting to fetch all cashflow categories from: /cashflowcategory/shop/${shop}/all`);
-        response = await makePointifyRequest(`/cashflowcategory/shop/${shop}/all`, {
+        response = await makeReggyPOSRequest(`/cashflowcategory/shop/${shop}/all`, {
           method: "GET",
           headers: {
             'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -66,7 +66,7 @@ export function registerCashflowCategoryRoutes(app: Express) {
         console.log(`Single endpoint failed, falling back to separate calls: /cashflowcategory/shop/${shop}/cashin and /cashflowcategory/shop/${shop}/cashout`);
         
         const [cashinResponse, cashoutResponse] = await Promise.all([
-          makePointifyRequest(`/cashflowcategory/shop/${shop}/cashin`, {
+          makeReggyPOSRequest(`/cashflowcategory/shop/${shop}/cashin`, {
             method: "GET",
             headers: {
               'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -74,7 +74,7 @@ export function registerCashflowCategoryRoutes(app: Express) {
               'Expires': '0'
             }
           }),
-          makePointifyRequest(`/cashflowcategory/shop/${shop}/cashout`, {
+          makeReggyPOSRequest(`/cashflowcategory/shop/${shop}/cashout`, {
             method: "GET",
             headers: {
               'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -115,7 +115,7 @@ export function registerCashflowCategoryRoutes(app: Express) {
         return res.status(400).json({ error: "Type must be either 'cashin' or 'cashout'" });
       }
 
-      const response = await makePointifyRequest("/cashflowcategory", {
+      const response = await makeReggyPOSRequest("/cashflowcategory", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -127,7 +127,7 @@ export function registerCashflowCategoryRoutes(app: Express) {
     } catch (error: any) {
       console.error("Error creating cashflow category:", error);
       
-      // Handle specific Pointify API errors with user-friendly messages
+      // Handle specific ReggyPOS API errors with user-friendly messages
       if (error.status === 400 && error.responseBody) {
         try {
           const errorData = JSON.parse(error.responseBody);
@@ -160,7 +160,7 @@ export function registerCashflowCategoryRoutes(app: Express) {
         return res.status(400).json({ error: "Type must be either 'cashin' or 'cashout'" });
       }
 
-      const response = await makePointifyRequest(`/cashflowcategory/${id}`, {
+      const response = await makeReggyPOSRequest(`/cashflowcategory/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -172,7 +172,7 @@ export function registerCashflowCategoryRoutes(app: Express) {
     } catch (error: any) {
       console.error("Error updating cashflow category:", error);
       
-      // Handle specific Pointify API errors with user-friendly messages
+      // Handle specific ReggyPOS API errors with user-friendly messages
       if (error.status === 400 && error.responseBody) {
         try {
           const errorData = JSON.parse(error.responseBody);
@@ -196,7 +196,7 @@ export function registerCashflowCategoryRoutes(app: Express) {
     try {
       const { id } = req.params;
 
-      const response = await makePointifyRequest(`/cashflowcategory/${id}`, {
+      const response = await makeReggyPOSRequest(`/cashflowcategory/${id}`, {
         method: "DELETE"
       });
 

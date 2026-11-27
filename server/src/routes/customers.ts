@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 // Authentication middleware to extract token from Authorization header
 const extractToken = (req: any) => {
@@ -9,7 +9,7 @@ const extractToken = (req: any) => {
 
 // Helper function to fetch customer data
 const getCustomers = async (token: string, shopId: string, adminid: string) => {
-  return await makePointifyRequest(`/customers?adminid=${adminid}&shopId=${shopId}`, {
+  return await makeReggyPOSRequest(`/customers?adminid=${adminid}&shopId=${shopId}`, {
     headers: { 'Authorization': `Bearer ${token}` }
   });
 };
@@ -92,8 +92,8 @@ export function registerCustomerRoutes(app: Express) {
       const { shopId } = req.params;
       console.log('token:', token);
       
-      // Call the external Pointify API directly
-      const overdueData = await makePointifyRequest(`/customers/overdue/${shopId}`, {
+      // Call the external ReggyPOS API directly
+      const overdueData = await makeReggyPOSRequest(`/customers/overdue/${shopId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -159,7 +159,7 @@ export function registerCustomerRoutes(app: Express) {
       }
 
       // Call external API for Excel export
-      const response = await makePointifyRequest(`/customers/customers/debtors/excel?shopId=${shopId}`, {
+      const response = await makeReggyPOSRequest(`/customers/customers/debtors/excel?shopId=${shopId}`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -212,7 +212,7 @@ export function registerCustomerRoutes(app: Express) {
       if (page) queryString += `&page=${page}`;
       if (limit) queryString += `&limit=${limit}`;
 
-      const response: any = await makePointifyRequest(`/customers/customers/debtors?${queryString}`, {
+      const response: any = await makeReggyPOSRequest(`/customers/customers/debtors?${queryString}`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -285,7 +285,7 @@ export function registerCustomerRoutes(app: Express) {
       const { shopId, adminid } = req.query;
       
         // Use cached data if both shopId and adminid are provided
-        let data: any = await makePointifyRequest(`/customers?shopId=${shopId}&adminid=${adminid}`, {
+        let data: any = await makeReggyPOSRequest(`/customers?shopId=${shopId}&adminid=${adminid}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         
@@ -308,7 +308,7 @@ export function registerCustomerRoutes(app: Express) {
       }
 
       const { id } = req.params;
-      const data = await makePointifyRequest(`/customers/${id}`, {
+      const data = await makeReggyPOSRequest(`/customers/${id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -351,7 +351,7 @@ export function registerCustomerRoutes(app: Express) {
       if (req.body.type) customerPayload.type = req.body.type;
       if (req.body.creditLimit) customerPayload.creditLimit = req.body.creditLimit;
 
-      const data = await makePointifyRequest("/customers", {
+      const data = await makeReggyPOSRequest("/customers", {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(customerPayload)
@@ -373,7 +373,7 @@ export function registerCustomerRoutes(app: Express) {
       }
 
       const { id } = req.params;
-      const data = await makePointifyRequest(`/customers/${id}`, {
+      const data = await makeReggyPOSRequest(`/customers/${id}`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(req.body)
@@ -394,7 +394,7 @@ export function registerCustomerRoutes(app: Express) {
       }
 
       const { id } = req.params;
-      const data = await makePointifyRequest(`/customers/${id}`, {
+      const data = await makeReggyPOSRequest(`/customers/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -423,7 +423,7 @@ export function registerCustomerRoutes(app: Express) {
       
       const endpoint = `/customers/payments/${id}?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       res.json(data);

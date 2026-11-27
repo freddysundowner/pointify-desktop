@@ -26,7 +26,7 @@ app.use((req, res, next) => {
   res.json = function (bodyJson: any, ...args: any[]) {
     capturedJsonResponse = bodyJson;
     // Promote a surfaced upstream write error to its real HTTP status.
-    // makePointifyRequest now returns { success:false, httpStatus } for definitive
+    // makeReggyPOSRequest now returns { success:false, httpStatus } for definitive
     // upstream write failures instead of masking them; without this the route's
     // res.json(data) would still send 200 and swallow the error from the client.
     if (
@@ -89,9 +89,6 @@ app.use((req, res, next) => {
   let staticPath =
     process.env.STATIC_DIR ||
     path.resolve(process.cwd(), "client/dist");
-  if (process.env.DEV == "true") {
-    staticPath = "/var/www/pointify/pos-web/web/client/dist";
-  }
   const indexHtmlPath = path.join(staticPath, "index.html");
   const staticExists = fs.existsSync(indexHtmlPath);
   console.log(`📁 Serving static files from: ${staticPath} (exists: ${staticExists})`);
@@ -116,7 +113,7 @@ app.use((req, res, next) => {
 
 
   const port = parseInt(process.env.PORT || '3000', 10);
-  app.listen(port, '0.0.0.0', () => {
-    console.log(`✅ Pointify server running on http://localhost:${port}`);
+  app.listen(port, process.env.HOST || '0.0.0.0', () => {
+    console.log(`✅ ReggyPOS server running on http://localhost:${port}`);
   });
 })();

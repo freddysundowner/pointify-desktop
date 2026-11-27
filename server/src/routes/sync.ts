@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 const extractToken = (req: any) => {
   const authHeader = req.headers.authorization;
@@ -11,7 +11,7 @@ const extractToken = (req: any) => {
 export function registerSyncRoutes(app: Express) {
   app.get("/api/network/status", async (_req, res) => {
     try {
-      await makePointifyRequest("/health", {});
+      await makeReggyPOSRequest("/health", {});
       res.json({ status: "online", isOnline: true, isOffline: false, timestamp: new Date().toISOString() });
     } catch {
       res.json({ status: "offline", isOnline: false, isOffline: true, timestamp: new Date().toISOString() });
@@ -20,7 +20,7 @@ export function registerSyncRoutes(app: Express) {
 
   app.post("/api/network/check", async (_req, res) => {
     try {
-      await makePointifyRequest("/health", {});
+      await makeReggyPOSRequest("/health", {});
       res.json({ status: "online", isOnline: true, isOffline: false, timestamp: new Date().toISOString() });
     } catch {
       res.json({ status: "offline", isOnline: false, isOffline: true, timestamp: new Date().toISOString() });
@@ -56,7 +56,7 @@ export function registerSyncRoutes(app: Express) {
           shopid: shopId || "", adminid: adminId || "",
           type: "all", useWarehouse: "true", warehouse: "false",
         });
-        const data: any = await makePointifyRequest(`/product?${params}`, {
+        const data: any = await makeReggyPOSRequest(`/product?${params}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         products = Array.isArray(data) ? data : data?.data || data?.products || [];
@@ -69,7 +69,7 @@ export function registerSyncRoutes(app: Express) {
       try {
         progress[1].status = "syncing";
         const params = new URLSearchParams({ adminid: adminId || "", shopId: shopId || "" });
-        const data: any = await makePointifyRequest(`/customers?${params}`, {
+        const data: any = await makeReggyPOSRequest(`/customers?${params}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         customers = Array.isArray(data) ? data : data?.customers || data?.data || [];
@@ -116,7 +116,7 @@ export function registerSyncRoutes(app: Express) {
           shopid: shopId || "", adminid: adminId || "",
           type: "all", useWarehouse: "true", warehouse: "false",
         });
-        const data: any = await makePointifyRequest(`/product?${params}`, {
+        const data: any = await makeReggyPOSRequest(`/product?${params}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         products = Array.isArray(data) ? data : data?.data || data?.products || [];
@@ -129,7 +129,7 @@ export function registerSyncRoutes(app: Express) {
       try {
         progress[1].status = "syncing";
         const params = new URLSearchParams({ adminid: adminId || "", shopId: shopId || "" });
-        const data: any = await makePointifyRequest(`/customers?${params}`, {
+        const data: any = await makeReggyPOSRequest(`/customers?${params}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         customers = Array.isArray(data) ? data : data?.customers || data?.data || [];

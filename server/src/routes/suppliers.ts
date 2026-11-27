@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 export function registerSupplierRoutes(app: Express) {
   // Get suppliers for a shop
@@ -15,7 +15,7 @@ export function registerSupplierRoutes(app: Express) {
       if (page) params.append('page', String(page));
       if (limit) params.append('limit', String(limit));
 
-      const response: any = await makePointifyRequest(`/suppliers?${params.toString()}`, {
+      const response: any = await makeReggyPOSRequest(`/suppliers?${params.toString()}`, {
         method: 'GET'
       });
 
@@ -41,7 +41,7 @@ export function registerSupplierRoutes(app: Express) {
         pagination: { total, page: curPage, limit: curLimit, totalPages }
       });
     } catch (error: any) {
-      console.error("Pointify API Error:", error.status, error.responseBody || error.message);
+      console.error("ReggyPOS API Error:", error.status, error.responseBody || error.message);
       res.status(error.status || 500).json({ 
         error: "Failed to fetch suppliers",
         details: error.message 
@@ -66,14 +66,14 @@ export function registerSupplierRoutes(app: Express) {
       };
       
 
-      const response = await makePointifyRequest('/suppliers', {
+      const response = await makeReggyPOSRequest('/suppliers', {
         method: 'POST',
         body: JSON.stringify(payload)
       });
 
       res.json(response);
     } catch (error: any) {
-      console.error("Pointify API Error:", error.status, error.responseBody || error.message);
+      console.error("ReggyPOS API Error:", error.status, error.responseBody || error.message);
       res.status(error.status || 500).json({ 
         error: "Failed to create supplier",
         details: `API request failed: ${error.status} ${error.responseBody || error.message}` 
@@ -98,7 +98,7 @@ export function registerSupplierRoutes(app: Express) {
         };
 
 
-        const response = await makePointifyRequest(`/suppliers/${id}`, {
+        const response = await makeReggyPOSRequest(`/suppliers/${id}`, {
           method: "PUT",
           body: JSON.stringify(paymentData),
           headers: {
@@ -109,7 +109,7 @@ export function registerSupplierRoutes(app: Express) {
         res.json(response);
       } else {
         // Regular supplier update
-        const response = await makePointifyRequest(`/suppliers/${id}`, {
+        const response = await makeReggyPOSRequest(`/suppliers/${id}`, {
           method: 'PUT',
           body: JSON.stringify(req.body)
         });
@@ -117,7 +117,7 @@ export function registerSupplierRoutes(app: Express) {
         res.json(response);
       }
     } catch (error: any) {
-      console.error("Pointify API Error:", error.status, error.responseBody || error.message);
+      console.error("ReggyPOS API Error:", error.status, error.responseBody || error.message);
       const { amount } = req.body;
       res.status(error.status || 500).json({ 
         error: amount !== undefined ? "Failed to process supplier payment" : "Failed to update supplier",
@@ -136,14 +136,14 @@ export function registerSupplierRoutes(app: Express) {
       if (!shopId) {
         return res.status(400).json({ error: "shopId is required" });
       }
-      const response = await makePointifyRequest(`/suppliers/bulk/delete/suppliers`, {
+      const response = await makeReggyPOSRequest(`/suppliers/bulk/delete/suppliers`, {
         method: 'POST',
         body: JSON.stringify({ supplierIds, shopId }),
         headers: { 'Content-Type': 'application/json' }
       });
       res.json(response);
     } catch (error: any) {
-      console.error("Pointify bulk-delete suppliers error:", error.status, error.responseBody || error.message);
+      console.error("ReggyPOS bulk-delete suppliers error:", error.status, error.responseBody || error.message);
       res.status(error.status || 500).json({
         error: "Failed to bulk delete suppliers",
         details: error.responseBody || error.message
@@ -155,13 +155,13 @@ export function registerSupplierRoutes(app: Express) {
   app.delete("/api/suppliers/:id", async (req, res) => {
     try {
       const { id } = req.params;
-      const response = await makePointifyRequest(`/suppliers/${id}`, {
+      const response = await makeReggyPOSRequest(`/suppliers/${id}`, {
         method: 'DELETE'
       });
 
       res.json(response);
     } catch (error: any) {
-      console.error("Pointify API Error:", error.status, error.responseBody || error.message);
+      console.error("ReggyPOS API Error:", error.status, error.responseBody || error.message);
       res.status(error.status || 500).json({ 
         error: "Failed to delete supplier",
         details: error.message 
@@ -180,12 +180,12 @@ export function registerSupplierRoutes(app: Express) {
       }
 
       // Get supplier details
-      const supplier = await makePointifyRequest(`/suppliers/${id}`, {
+      const supplier = await makeReggyPOSRequest(`/suppliers/${id}`, {
         method: 'GET'
       });
 
       // Get purchases for this supplier
-      const purchases = await makePointifyRequest(`/purchases?supplierId=${id}&shopId=${shopId}`, {
+      const purchases = await makeReggyPOSRequest(`/purchases?supplierId=${id}&shopId=${shopId}`, {
         method: 'GET'
       });
 
@@ -311,7 +311,7 @@ export function registerSupplierRoutes(app: Express) {
         });
       }
     } catch (error: any) {
-      console.error("Pointify API Error:", error.status, error.responseBody || error.message);
+      console.error("ReggyPOS API Error:", error.status, error.responseBody || error.message);
       res.status(error.status || 500).json({ 
         error: "Failed to fetch supplier statement",
         details: error.message 

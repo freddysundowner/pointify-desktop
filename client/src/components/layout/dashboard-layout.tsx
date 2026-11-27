@@ -144,7 +144,7 @@ export default function DashboardLayout({ children, title, isDashboard = false }
                   <Store className="h-6 w-6 text-white" />
                 </div>
                 <div className="ml-4">
-                  <h1 className="text-xl font-bold text-white tracking-tight">Pointify</h1>
+                  <h1 className="text-xl font-bold text-white tracking-tight">ReggyPOS</h1>
                   <p className="text-xs text-purple-300 font-medium">Business Suite</p>
                 </div>
               </div>
@@ -162,7 +162,7 @@ export default function DashboardLayout({ children, title, isDashboard = false }
                       <span className="text-red-300 font-medium text-sm">Subscription Expired</span>
                     </div>
                     <p className="text-red-200/80 text-xs leading-relaxed mb-3">
-                      Your subscription has expired. Please renew to continue using Pointify features.
+                      Your subscription has expired. Please renew to continue using ReggyPOS features.
                     </p>
                   </div>
                   
@@ -293,7 +293,7 @@ export default function DashboardLayout({ children, title, isDashboard = false }
                     <Store className="h-5 w-5 text-white" />
                   </div>
                   <div className="ml-3">
-                    <h1 className="text-lg font-bold text-white tracking-tight">Pointify</h1>
+                    <h1 className="text-lg font-bold text-white tracking-tight">ReggyPOS</h1>
                     <p className="text-xs text-purple-300 font-medium">Business Suite</p>
                   </div>
                 </div>
@@ -323,7 +323,7 @@ export default function DashboardLayout({ children, title, isDashboard = false }
                       <span className="text-red-300 font-medium text-sm">Subscription Expired</span>
                     </div>
                     <p className="text-red-200/80 text-xs leading-relaxed">
-                      Your subscription has expired. Please renew to continue using Pointify features.
+                      Your subscription has expired. Please renew to continue using ReggyPOS features.
                     </p>
                   </div>
                   
@@ -442,7 +442,7 @@ export default function DashboardLayout({ children, title, isDashboard = false }
               <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-700 rounded-xl flex items-center justify-center shadow-sm">
                 <Store className="h-4 w-4 text-white" />
               </div>
-              <span className="text-lg font-bold text-gray-900 tracking-tight">Pointify</span>
+              <span className="text-lg font-bold text-gray-900 tracking-tight">ReggyPOS</span>
             </div>
 
             {/* Right actions */}
@@ -511,7 +511,7 @@ export default function DashboardLayout({ children, title, isDashboard = false }
                   </div>
                   <div>
                     <p className="text-sm font-medium text-gray-900">{admin?.email?.split('@')[0] || 'Admin User'}</p>
-                    <p className="text-xs text-gray-500">{admin?.email || 'admin@pointify.com'}</p>
+                    <p className="text-xs text-gray-500">{admin?.email || 'admin@example.com'}</p>
                   </div>
                 </div>
                 <DropdownMenu>
@@ -546,7 +546,7 @@ export default function DashboardLayout({ children, title, isDashboard = false }
                 <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-700 rounded-xl flex items-center justify-center">
                   <Store className="h-4 w-4 text-white" />
                 </div>
-                <span className="text-lg font-bold text-gray-900">Pointify</span>
+                <span className="text-lg font-bold text-gray-900">ReggyPOS</span>
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

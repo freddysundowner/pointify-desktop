@@ -55,7 +55,7 @@ export default function BusinessLogin() {
               </div>
               <div>
                 <CardTitle className="text-2xl font-bold text-gray-900">Business Owner Login</CardTitle>
-                <CardDescription className="text-gray-600 mt-2">Access your Pointify dashboard</CardDescription>
+                <CardDescription className="text-gray-600 mt-2">Access your ReggyPOS dashboard</CardDescription>
               </div>
             </CardHeader>
             <CardContent>
@@ -93,7 +93,7 @@ export default function BusinessLogin() {
             </CardContent>
           </Card>
           <div className="mt-8 text-center">
-            <p className="text-xs text-gray-400">© 2026 Pointify. All rights reserved.</p>
+            <p className="text-xs text-gray-400">© 2026 ReggyPOS. All rights reserved.</p>
           </div>
         </div>
       </div>
@@ -164,7 +164,7 @@ export default function BusinessLogin() {
             Create one
           </button>
         </p>
-        <p style={{ textAlign: "center", fontSize: 11, color: "#d1d5db", margin: 0, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>© 2026 Pointify. All rights reserved.</p>
+        <p style={{ textAlign: "center", fontSize: 11, color: "#d1d5db", margin: 0, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>© 2026 ReggyPOS. All rights reserved.</p>
       </div>
     </div>
   );

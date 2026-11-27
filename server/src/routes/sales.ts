@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 import {
   addHeldSaleRevision,
   buildHeldSaleRevision,
@@ -34,7 +34,7 @@ export function registerSalesRoutes(app: Express) {
       if (limit) params.append('limit', limit as string);
       if (paginated) params.append('paginated', paginated as string);
 
-      const response = await makePointifyRequest(`/salereturns/filter?${params.toString()}`, {
+      const response = await makeReggyPOSRequest(`/salereturns/filter?${params.toString()}`, {
         method: 'GET',
         headers: {
           'Authorization': req.headers.authorization || '',
@@ -58,7 +58,7 @@ export function registerSalesRoutes(app: Express) {
       if (fromDate) params.append('fromDate', fromDate as string);
       if (toDate) params.append('toDate', toDate as string);
 
-      const response = await makePointifyRequest(`/analysis/report/returns?${params.toString()}`, {
+      const response = await makeReggyPOSRequest(`/analysis/report/returns?${params.toString()}`, {
         method: 'GET',
         headers: {
           'Authorization': req.headers.authorization || '',
@@ -77,7 +77,7 @@ export function registerSalesRoutes(app: Express) {
     try {
       const { id } = req.params;
 
-      const response = await makePointifyRequest(`/salereturns/${id}`, {
+      const response = await makeReggyPOSRequest(`/salereturns/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': req.headers.authorization || '',
@@ -105,7 +105,7 @@ export function registerSalesRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/analysis/report/sales?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -146,7 +146,7 @@ export function registerSalesRoutes(app: Express) {
         production = 'false'
       } = req.query;
 
-      // Build query string for Pointify API
+      // Build query string for ReggyPOS API
       const params = new URLSearchParams();
       
       // Only add parameters that have values to avoid empty strings
@@ -171,7 +171,7 @@ export function registerSalesRoutes(app: Express) {
       params.append('paginated', 'true');
       if (production) params.append('production', production as string);
 
-      const data = await makePointifyRequest(`/sales/filter?${params.toString()}`, {
+      const data = await makeReggyPOSRequest(`/sales/filter?${params.toString()}`, {
         method: 'GET',
         headers: { 
           'Authorization': `Bearer ${token}`,
@@ -222,12 +222,12 @@ export function registerSalesRoutes(app: Express) {
       const saleId = req.params.id;
       console.log("Fetching sale:", saleId);
 
-      const data = await makePointifyRequest(`/sales/single/receipt/${saleId}`, {
+      const data = await makeReggyPOSRequest(`/sales/single/receipt/${saleId}`, {
         method: 'GET',
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
-      // Some legacy Pointify sale records do not include updatedAt. Expose a
+      // Some legacy ReggyPOS sale records do not include updatedAt. Expose a
       // deterministic proxy revision for those records so they can still be
       // safely resumed with a stale-write preflight instead of being blocked.
       return res.json(addHeldSaleRevision(data));
@@ -264,7 +264,7 @@ export function registerSalesRoutes(app: Express) {
       const saleId = req.params.id;
       console.log("Returning sale:", saleId);
 
-      const data = await makePointifyRequest(`/sales/${saleId}/return`, {
+      const data = await makeReggyPOSRequest(`/sales/${saleId}/return`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(req.body)
@@ -306,7 +306,7 @@ export function registerSalesRoutes(app: Express) {
 
       // Forward the audit context (reason / deletedBy) supplied by the client
       // so the upstream void endpoint can record who voided the sale and why.
-      const data: any = await makePointifyRequest(`/sales/void/sale/${saleId}`, {
+      const data: any = await makeReggyPOSRequest(`/sales/void/sale/${saleId}`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}` },
         ...(req.body && Object.keys(req.body).length > 0
@@ -371,14 +371,14 @@ export function registerSalesRoutes(app: Express) {
 
       console.log("Sales transaction data:", JSON.stringify(req.body, null, 2));
 
-      const data: any = await makePointifyRequest("/sales", {
+      const data: any = await makeReggyPOSRequest("/sales", {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(req.body)
       });
 
       // A write must never silently report success when upstream rejected it.
-      // makePointifyRequest now surfaces definitive upstream errors as
+      // makeReggyPOSRequest now surfaces definitive upstream errors as
       // { success:false, httpStatus, ... } instead of masking them as [].
       if (data && data.success === false) {
         const statusCode = data.httpStatus || 502;
@@ -394,7 +394,7 @@ export function registerSalesRoutes(app: Express) {
       console.error("Sales transaction error:", error);
       console.error("Error details:", error.message);
       
-      // Try to extract the actual Pointify API error message
+      // Try to extract the actual ReggyPOS API error message
       let errorMessage = "Failed to create sales transaction";
       let statusCode = 500;
       
@@ -431,7 +431,7 @@ export function registerSalesRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/sales/filter?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -451,7 +451,7 @@ export function registerSalesRoutes(app: Express) {
       }
 
       const { id } = req.params;
-      const data = await makePointifyRequest(`/sales/single/receipt/${id}`, {
+      const data = await makeReggyPOSRequest(`/sales/single/receipt/${id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -486,7 +486,7 @@ export function registerSalesRoutes(app: Express) {
 
       console.log("Processing return with payload:", JSON.stringify(returnPayload, null, 2));
 
-      const data = await makePointifyRequest('/salereturns', {
+      const data = await makeReggyPOSRequest('/salereturns', {
         method: 'POST',
         headers: { 
           'Authorization': `Bearer ${token}`,
@@ -548,7 +548,7 @@ export function registerSalesRoutes(app: Express) {
             });
           }
 
-          const currentResponse: any = await makePointifyRequest(`/sales/single/receipt/${id}`, {
+          const currentResponse: any = await makeReggyPOSRequest(`/sales/single/receipt/${id}`, {
             method: 'GET',
             headers: {
               'Authorization': `Bearer ${token}`,
@@ -632,7 +632,7 @@ export function registerSalesRoutes(app: Express) {
           }
         }
 
-        const data: any = await makePointifyRequest(`/sales/${id}`, {
+        const data: any = await makeReggyPOSRequest(`/sales/${id}`, {
           method: 'PUT',
           headers: { 'Authorization': `Bearer ${token}` },
           body: JSON.stringify(updateBody)
@@ -654,7 +654,7 @@ export function registerSalesRoutes(app: Express) {
           | null = null;
 
         const fetchFreshSale = async () => {
-          const refreshedResponse: any = await makePointifyRequest(`/sales/single/receipt/${id}`, {
+          const refreshedResponse: any = await makeReggyPOSRequest(`/sales/single/receipt/${id}`, {
             method: 'GET',
             headers: {
               'Authorization': `Bearer ${token}`,
@@ -666,7 +666,7 @@ export function registerSalesRoutes(app: Express) {
         };
 
         if (expectedStatus) {
-          // Some Pointify deployments acknowledge the PUT before the updated
+          // Some ReggyPOS deployments acknowledge the PUT before the updated
           // record is visible to the receipt read. Poll briefly, but accept only
           // after a fresh read actually matches the requested persisted state.
           const verificationDelays = [0, 150, 400, 800];
@@ -740,7 +740,7 @@ export function registerSalesRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       console.log(queryParams);
 
-      const data = await makePointifyRequest(`/sales/orders/sale/online?shop=${shopId}&${queryParams}`, {
+      const data = await makeReggyPOSRequest(`/sales/orders/sale/online?shop=${shopId}&${queryParams}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -759,7 +759,7 @@ export function registerSalesRoutes(app: Express) {
       }
 
       const { id } = req.params;
-      const data = await makePointifyRequest(`/sales/void/sale/${id}`, {
+      const data = await makeReggyPOSRequest(`/sales/void/sale/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -781,7 +781,7 @@ export function registerSalesRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/sales/product/filter?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -802,7 +802,7 @@ export function registerSalesRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/sales/summary/bydates?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -823,7 +823,7 @@ export function registerSalesRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/sales/discount/reports?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -844,7 +844,7 @@ export function registerSalesRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/sales/shops/sales?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -865,7 +865,7 @@ export function registerSalesRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/sales/product/month/analysis?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -883,7 +883,7 @@ export function registerSalesRoutes(app: Express) {
         return res.status(401).json({ error: "Authorization token required" });
       }
 
-      const data = await makePointifyRequest("/sales/orders/sale/online", {
+      const data = await makeReggyPOSRequest("/sales/orders/sale/online", {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(req.body)
@@ -906,7 +906,7 @@ export function registerSalesRoutes(app: Express) {
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/sales/orders/sale/online?${queryParams.toString()}`;
       
-      const data = await makePointifyRequest(endpoint, {
+      const data = await makeReggyPOSRequest(endpoint, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -916,7 +916,7 @@ export function registerSalesRoutes(app: Express) {
     }
   });
 
-  // Send receipt via email (uses Brevo credentials from Pointify API)
+  // Send receipt via email (uses Brevo credentials from ReggyPOS API)
   app.post("/api/sales/email-receipt", async (req, res) => {
     try {
       const { toEmail, receiptHtml, receiptNo, shopName, shopEmail, customerName, pdfBase64 } = req.body;
@@ -925,18 +925,18 @@ export function registerSalesRoutes(app: Express) {
         return res.status(400).json({ success: false, error: "Email address and receipt data are required" });
       }
 
-      // Fetch Brevo credentials from Pointify API
-      const emailConfig: any = await makePointifyRequest("/settings?type=EMAIL_CONFIG", { method: "GET" });
+      // Fetch Brevo credentials from ReggyPOS API
+      const emailConfig: any = await makeReggyPOSRequest("/settings?type=EMAIL_CONFIG", { method: "GET" });
 
       const apiKey = emailConfig?.BREVO_API_KEY;
-      const verifiedSenderEmail = emailConfig?.BREVO_SENDER_EMAIL || "info@pointifypos.com";
+      const verifiedSenderEmail = emailConfig?.BREVO_SENDER_EMAIL || "";
 
       if (!apiKey) {
         return res.status(503).json({ success: false, error: "Email service credentials not available" });
       }
 
       const emailPayload: any = {
-        sender: { name: shopName || "Pointify POS", email: verifiedSenderEmail },
+        sender: { name: shopName || "ReggyPOS POS", email: verifiedSenderEmail },
         to: [{ email: toEmail, name: customerName || toEmail }],
         subject: `Your Receipt #${receiptNo} from ${shopName}`,
         htmlContent: receiptHtml,
@@ -989,7 +989,7 @@ export function registerSalesRoutes(app: Express) {
       }
 
       const { id } = req.params;
-      const data = await makePointifyRequest(`/sales/orders/sale/online/${id}`, {
+      const data = await makeReggyPOSRequest(`/sales/orders/sale/online/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -1007,7 +1007,7 @@ export function registerSalesRoutes(app: Express) {
       if (!token) return res.status(401).json({ error: "Authorization token required" });
       const queryParams = new URLSearchParams(req.query as any);
       const endpoint = `/sales/products/reports?${queryParams.toString()}`;
-      const data = await makePointifyRequest(endpoint, { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await makeReggyPOSRequest(endpoint, { headers: { 'Authorization': `Bearer ${token}` } });
       res.json(data);
     } catch (error: any) {
       res.status(500).json({ error: "Failed to fetch product sales report" });

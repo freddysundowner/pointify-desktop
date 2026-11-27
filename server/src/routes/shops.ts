@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { makePointifyRequest } from "../config.js";
+import { makeReggyPOSRequest } from "../config.js";
 
 const extractToken = (req: any) => {
   const authHeader = req.headers.authorization;
@@ -11,8 +11,8 @@ async function fetchLocalCategories() {
   try {
     console.log("Fetching shop categories from local API...");
     
-    // Fetch from local Pointify API
-    const categories = await makePointifyRequest("/shop/category", {
+    // Fetch from local ReggyPOS API
+    const categories = await makeReggyPOSRequest("/shop/category", {
       method: "GET",
     });
     
@@ -37,7 +37,7 @@ export function registerShopRoutes(app: Express) {
     try {
       console.log("Storing shop category locally:", req.body);
       
-      const response = await makePointifyRequest("/shopcategories", {
+      const response = await makeReggyPOSRequest("/shopcategories", {
         method: "POST",
         body: JSON.stringify(req.body),
       });
@@ -57,7 +57,7 @@ export function registerShopRoutes(app: Express) {
     try {
       console.log("Storing shop categories in bulk:", req.body);
       
-      const response = await makePointifyRequest("/shopcategories/bulk", {
+      const response = await makeReggyPOSRequest("/shopcategories/bulk", {
         method: "POST",
         body: JSON.stringify(req.body),
       });
@@ -79,7 +79,7 @@ export function registerShopRoutes(app: Express) {
       const token = extractToken(req);
       console.log(`🏪 Fetching shops for admin: ${adminId}`);
 
-      const response = await makePointifyRequest(`/shop/admin/${adminId}`, {
+      const response = await makeReggyPOSRequest(`/shop/admin/${adminId}`, {
         method: "GET",
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
@@ -102,9 +102,9 @@ export function registerShopRoutes(app: Express) {
   // Get shop categories (check local MongoDB first, then fetch from online)
   app.get("/api/shop/category", async (req, res) => {
     try {
-      // Check local MongoDB first via Pointify API
+      // Check local MongoDB first via ReggyPOS API
       try {
-        const localCategories = await makePointifyRequest("/shopcategories", {
+        const localCategories = await makeReggyPOSRequest("/shopcategories", {
           method: "GET",
           headers: authHeaders(req),
         });
@@ -120,7 +120,7 @@ export function registerShopRoutes(app: Express) {
       // If local API isn't available, use smart routing
       try {
         console.log("Fetching shop categories via smart routing...");
-        const categories = await makePointifyRequest("/shop/category", {
+        const categories = await makeReggyPOSRequest("/shop/category", {
           method: "GET",
           headers: authHeaders(req),
         });
@@ -154,7 +154,7 @@ export function registerShopRoutes(app: Express) {
       const { id } = req.params;
       console.log(`Fetching shop details for ID: ${id}`);
       
-      const response = await makePointifyRequest(`/shop/${id}`, {
+      const response = await makeReggyPOSRequest(`/shop/${id}`, {
         method: "GET",
         headers: authHeaders(req),
       });
@@ -200,7 +200,7 @@ export function registerShopRoutes(app: Express) {
         (req.body as any)?.email_receipt,
       );
 
-      const response = await makePointifyRequest(`/shop/${id}`, {
+      const response = await makeReggyPOSRequest(`/shop/${id}`, {
         method: "PUT",
         headers: authHeaders(req),
         body: JSON.stringify(req.body),
@@ -236,7 +236,7 @@ export function registerShopRoutes(app: Express) {
       
       console.log("Enhanced shop data with defaults:", shopData);
       
-      const response = await makePointifyRequest("/shop", {
+      const response = await makeReggyPOSRequest("/shop", {
         method: "POST",
         body: JSON.stringify(shopData),
       });
@@ -376,7 +376,7 @@ export function registerShopRoutes(app: Express) {
         return res.status(401).json({ error: "Authorization token required" });
       }
       
-      const response = await makePointifyRequest(`/shop/data/${shopId}`, {
+      const response = await makeReggyPOSRequest(`/shop/data/${shopId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
