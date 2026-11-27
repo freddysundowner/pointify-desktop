@@ -65,7 +65,9 @@ export function PwaInstallWidget() {
 
   // Keep the till uncluttered: no floating install button on the POS screens.
   const onTill = /(^|\/)pos(\/|$)/.test(location);
-  if (installed || dismissed || onTill) return null;
+  // Sign-in and setup screens are full-screen app panels: no floating button there either.
+  const onAuth = /^\/($|login|business-login|signup|onboarding|forgot-password|reset-password|attendant\/login)/.test(location);
+  if (installed || dismissed || onTill || onAuth) return null;
 
   const btnBase: React.CSSProperties = {
     position: "fixed",

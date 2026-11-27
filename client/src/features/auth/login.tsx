@@ -19,35 +19,34 @@ export default function Login() {
   if (!isMobile) {
     return (
       <AuthShell>
-        <AuthHeading eyebrow="Welcome" title="Sign in to ReggyPOS" subtitle="Choose how you use the till today." />
-        <div className="space-y-3">
-          {[
-            { to: "/business-login", icon: Store, title: "Business owner", text: "Dashboard, stock, reports and settings", primary: true },
-            { to: "/attendant/login", icon: UserCheck, title: "Staff / attendant", text: "Open the till with your PIN and permissions", primary: false },
-          ].map(({ to, icon: Icon, title, text, primary }) => (
-            <button
-              key={to}
-              onClick={() => setLocation(to)}
-              className={`group flex w-full items-center gap-4 rounded-2xl border p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-lift ${
-                primary ? "border-purple-200 bg-gradient-to-br from-purple-600 to-purple-800 text-white" : "border-border bg-card hover:border-purple-300"
-              }`}
-            >
-              <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${primary ? "bg-white/15" : "bg-purple-50"}`}>
-                <Icon className={`h-6 w-6 ${primary ? "text-white" : "text-purple-600"}`} />
-              </div>
-              <div className="flex-1">
-                <div className={`text-base font-bold ${primary ? "" : "text-ink"}`}>{title}</div>
-                <div className={`text-sm ${primary ? "text-white/70" : "text-ink-500"}`}>{text}</div>
-              </div>
-              <ChevronRight className={`h-5 w-5 transition-transform group-hover:translate-x-1 ${primary ? "text-white/70" : "text-ink-300"}`} />
-            </button>
-          ))}
+        <div className="p-8">
+          <AuthHeading title="Who's signing in?" subtitle="Choose your role to continue." />
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { to: "/business-login", icon: Store, title: "Owner", text: "Back office & reports" },
+              { to: "/attendant/login", icon: UserCheck, title: "Staff", text: "Open the till" },
+            ].map(({ to, icon: Icon, title, text }) => (
+              <button
+                key={to}
+                onClick={() => setLocation(to)}
+                className="group flex aspect-[4/3.4] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-ink-100 bg-ink-50/60 p-4 text-center transition-all hover:border-purple-400 hover:bg-purple-50 active:scale-[0.98]"
+              >
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-purple-600 shadow-card transition-colors group-hover:bg-purple-600 group-hover:text-white">
+                  <Icon className="h-7 w-7" />
+                </span>
+                <span>
+                  <span className="block text-base font-bold text-ink">{title}</span>
+                  <span className="block text-xs text-ink-500">{text}</span>
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
         <button
           onClick={() => window.open(import.meta.env.VITE_SHOPS_URL || "/", "_blank")}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-medium text-ink-500 transition-colors hover:bg-purple-50 hover:text-purple-700"
+          className="flex w-full items-center justify-center gap-2 border-t border-ink-100 bg-ink-50/60 py-3.5 text-xs font-semibold text-ink-500 hover:text-purple-700"
         >
-          <MapPin className="h-4 w-4" />
+          <MapPin className="h-3.5 w-3.5" />
           Shops around you
         </button>
       </AuthShell>

@@ -4,7 +4,7 @@ import { ArrowLeft, Eye, EyeOff, Building2, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AuthShell, AuthHeading } from "@/components/brand/auth-shell";
+import { AuthShell, AuthHeading, SetupWizard } from "@/components/brand/auth-shell";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { API_ENDPOINTS, apiCall } from "@/lib/api-config";
@@ -71,37 +71,33 @@ export default function Signup() {
 
   if (!isMobile) {
     return (
-      <AuthShell>
-        <button onClick={() => setLocation("/business-login")} className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-ink-500 hover:text-purple-700">
-          <ArrowLeft className="h-4 w-4" />
+      <AuthShell width="lg">
+        <SetupWizard step={1}>
+        <button onClick={() => setLocation("/business-login")} className="mb-5 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-purple-700">
+          <ArrowLeft className="h-3.5 w-3.5" />
           Back to sign in
         </button>
-        <div className="mb-6 flex items-center gap-2 text-xs font-semibold">
-          <span className="flex items-center gap-1.5 rounded-full bg-purple-600 px-3 py-1 text-white">1 · Your account</span>
-          <span className="h-px w-6 bg-ink-200" />
-          <span className="rounded-full bg-ink-100 px-3 py-1 text-ink-500">2 · Your shop</span>
-        </div>
-        <AuthHeading title="Create your business account" subtitle="Free to start. Set up your first shop in the next step." />
+        <AuthHeading eyebrow="Step 1 of 2" title="Create your account" subtitle="You'll use this to sign in as the owner." />
             <div>
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
                   <div className="space-y-2">
                     <Label htmlFor="ownerName">Full Name</Label>
-                    <Input id="ownerName" name="ownerName" type="text" placeholder="Enter your full name" value={formData.ownerName} onChange={handleInputChange} required className="h-12" />
+                    <Input id="ownerName" name="ownerName" type="text" placeholder="Enter your full name" value={formData.ownerName} onChange={handleInputChange} required className="h-11" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="email">Email Address</Label>
-                    <Input id="email" name="email" type="email" placeholder="Enter your email" value={formData.email} onChange={handleInputChange} required className="h-12" />
+                    <Input id="email" name="email" type="email" placeholder="Enter your email" value={formData.email} onChange={handleInputChange} required className="h-11" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="phone">Phone Number</Label>
-                    <Input id="phone" name="phone" type="tel" placeholder="Enter your phone number" value={formData.phone} onChange={handleInputChange} required className="h-12" />
+                    <Input id="phone" name="phone" type="tel" placeholder="Enter your phone number" value={formData.phone} onChange={handleInputChange} required className="h-11" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="password">Password</Label>
                     <div className="relative">
-                      <Input id="password" name="password" type={showPassword ? "text" : "password"} placeholder="Create a password" value={formData.password} onChange={handleInputChange} required className="h-12 pr-12" />
-                      <Button type="button" variant="ghost" size="sm" onClick={() => setShowPassword(!showPassword)} className="absolute right-0 top-0 h-12 px-3 hover:bg-transparent">
+                      <Input id="password" name="password" type={showPassword ? "text" : "password"} placeholder="Create a password" value={formData.password} onChange={handleInputChange} required className="h-11 pr-12" />
+                      <Button type="button" variant="ghost" size="sm" onClick={() => setShowPassword(!showPassword)} className="absolute right-0 top-0 h-11 px-3 hover:bg-transparent">
                         {showPassword ? <EyeOff className="w-4 h-4 text-gray-500" /> : <Eye className="w-4 h-4 text-gray-500" />}
                       </Button>
                     </div>
@@ -110,8 +106,8 @@ export default function Signup() {
                   <div className="space-y-2">
                     <Label htmlFor="confirmPassword">Confirm Password</Label>
                     <div className="relative">
-                      <Input id="confirmPassword" name="confirmPassword" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm your password" value={formData.confirmPassword} onChange={handleInputChange} required className="h-12 pr-12" />
-                      <Button type="button" variant="ghost" size="sm" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-0 top-0 h-12 px-3 hover:bg-transparent">
+                      <Input id="confirmPassword" name="confirmPassword" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm your password" value={formData.confirmPassword} onChange={handleInputChange} required className="h-11 pr-12" />
+                      <Button type="button" variant="ghost" size="sm" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-0 top-0 h-11 px-3 hover:bg-transparent">
                         {showConfirmPassword ? <EyeOff className="w-4 h-4 text-gray-500" /> : <Eye className="w-4 h-4 text-gray-500" />}
                       </Button>
                     </div>
@@ -119,7 +115,7 @@ export default function Signup() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="affliate">Referral Code (Optional)</Label>
-                  <Input id="affliate" name="affliate" type="text" placeholder="Enter referral code if you have one" value={formData.affliate} onChange={handleInputChange} className="h-12" />
+                  <Input id="affliate" name="affliate" type="text" placeholder="Enter referral code if you have one" value={formData.affliate} onChange={handleInputChange} className="h-11" />
                   <p className="text-xs text-gray-500">Optional: Enter a referral code from an existing member</p>
                 </div>
                 <div className="flex items-start space-x-2 pt-4">
@@ -146,6 +142,7 @@ export default function Signup() {
                 </p>
               </div>
             </div>
+        </SetupWizard>
       </AuthShell>
     );
   }

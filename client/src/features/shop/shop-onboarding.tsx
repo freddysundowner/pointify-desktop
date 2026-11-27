@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { ArrowRight, Store, CheckCircle, ShoppingCart, Pill, Utensils, Wrench, Shirt, Cpu, Scissors, BedDouble, Warehouse, Coffee, BookOpen, Car, Sprout, Gem } from "lucide-react";
-import { AuthShell, AuthHeading } from "@/components/brand/auth-shell";
+import { AuthShell, AuthHeading, SetupWizard } from "@/components/brand/auth-shell";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/features/auth/useAuth";
 import { apiCall } from "@/lib/api-config";
@@ -188,22 +188,17 @@ export default function ShopOnboarding() {
   };
 
   return (
-    <AuthShell>
-      <div className="mb-6 flex items-center gap-2 text-xs font-semibold">
-        <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">
-          <CheckCircle className="h-3.5 w-3.5" /> Your account
-        </span>
-        <span className="h-px w-6 bg-ink-200" />
-        <span className="rounded-full bg-purple-600 px-3 py-1 text-white">2 · Your shop</span>
-      </div>
+    <AuthShell width="lg">
+      <SetupWizard step={2}>
       <AuthHeading
-        title={`Welcome${admin?.username ? `, ${String(admin.username).split(" ")[0]}` : ""}! Let's set up your shop`}
-        subtitle="This is your main location. You can add more shops and warehouses later."
+        eyebrow="Step 2 of 2"
+        title={`Set up your shop${admin?.username ? `, ${String(admin.username).split(" ")[0]}` : ""}`}
+        subtitle="Your main location. You can add more shops and warehouses later."
       />
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="name" className="text-ink-700">Shop name</Label>
-          <Input id="name" type="text" value={formData.name} onChange={(e) => handleInputChange("name", e.target.value)} placeholder="e.g. Sunrise Mini Mart" required className="h-12" autoFocus />
+          <Input id="name" type="text" value={formData.name} onChange={(e) => handleInputChange("name", e.target.value)} placeholder="e.g. Sunrise Mini Mart" required className="h-11" autoFocus />
         </div>
 
         {(categories as ShopCategory[])?.length > 0 && (
@@ -218,7 +213,7 @@ export default function ShopOnboarding() {
                     key={category._id}
                     type="button"
                     onClick={() => handleInputChange("category", category._id)}
-                    className={`flex flex-col items-center gap-2 rounded-xl border p-3 text-center text-xs font-semibold transition-all ${
+                    className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-xs font-semibold transition-all ${
                       selected ? "border-purple-500 bg-purple-50 text-purple-800 ring-4 ring-purple-500/10" : "border-border bg-card text-ink-600 hover:border-purple-200 hover:bg-purple-50/40"
                     }`}
                   >
@@ -272,6 +267,7 @@ export default function ShopOnboarding() {
           {!isLoading && <ArrowRight className="h-4 w-4" />}
         </Button>
       </form>
+      </SetupWizard>
     </AuthShell>
   );
 }

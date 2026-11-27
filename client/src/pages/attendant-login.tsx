@@ -1,7 +1,7 @@
 import { useState, Suspense } from 'react';
 import { useLocation } from 'wouter';
 import { useMutation } from '@tanstack/react-query';
-import { Eye, EyeOff, User, Lock, ArrowLeft, Users } from 'lucide-react';
+import { Eye, EyeOff, User, Lock, ArrowLeft, Users, Delete } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -100,42 +100,69 @@ function AttendantLoginContent() {
   }
 
   if (!isMobile) {
+    const pin = formData.uniqueDigits;
+    const setPin = (v: string) => setFormData(p => ({ ...p, uniqueDigits: v.replace(/\D/g, "").slice(0, 8) }));
+    const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "back"];
     return (
-      <AuthShell>
-        <button onClick={() => setLocation('/')} className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-ink-500 hover:text-purple-700">
-          <ArrowLeft className="h-4 w-4" />
-          All sign-in options
-        </button>
-        <AuthHeading eyebrow="Staff" title="Open the till" subtitle="Sign in with your staff PIN and password." />
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="uniqueDigits" className="text-ink-700">Staff PIN</Label>
-            <div className="relative">
-              <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-              <Input id="uniqueDigits" type="text" inputMode="numeric" placeholder="5-digit PIN" value={formData.uniqueDigits} onChange={e => setFormData(p => ({ ...p, uniqueDigits: e.target.value }))} className="h-12 pl-10 text-lg font-semibold tracking-[0.3em] placeholder:tracking-normal placeholder:font-normal placeholder:text-base" autoComplete="username" />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password" className="text-ink-700">Password</Label>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-              <Input id="password" type={showPassword ? "text" : "password"} placeholder="Your password" value={formData.password} onChange={e => setFormData(p => ({ ...p, password: e.target.value }))} className="h-12 pl-10 pr-12" autoComplete="current-password" />
-              <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center text-ink-400 hover:text-ink-700" aria-label={showPassword ? "Hide password" : "Show password"}>
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
-          <Button type="submit" size="lg" className="w-full" disabled={loginMutation.isPending}>
-            {loginMutation.isPending ? "Signing in…" : "Open till"}
-          </Button>
-        </form>
-        <div className="mt-8 text-center">
-          {isRestaurantDevice && (
-            <button type="button" onClick={() => setUseFallback(false)} className="mb-2 text-xs font-semibold text-purple-600 hover:text-purple-800">
-              Back to quick staff-number login
+      <AuthShell width="md">
+        <div className="grid grid-cols-[1fr_220px]">
+          <div className="p-8">
+            <button onClick={() => setLocation('/')} className="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-purple-700">
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back
             </button>
-          )}
-          <p className="text-xs text-ink-400">Your PIN is the 5-digit staff number from your manager.</p>
+            <AuthHeading eyebrow="Staff" title="Open the till" subtitle="Enter your staff PIN and password." />
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <Label htmlFor="uniqueDigits" className="text-ink-700">Staff PIN</Label>
+                <div className="mt-2 flex gap-2" onClick={() => document.getElementById("uniqueDigits")?.focus()}>
+                  {Array.from({ length: Math.max(5, pin.length) }).map((_, k) => (
+                    <span key={k} className={`flex h-12 flex-1 items-center justify-center rounded-xl border-2 text-xl font-bold ${k < pin.length ? "border-purple-500 bg-purple-50 text-purple-700" : "border-ink-100 bg-ink-50"}`}>
+                      {k < pin.length ? "•" : ""}
+                    </span>
+                  ))}
+                </div>
+                <input id="uniqueDigits" value={pin} onChange={e => setPin(e.target.value)} inputMode="numeric" autoComplete="username" autoFocus className="sr-only" aria-label="Staff PIN" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-ink-700">Password</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                  <Input id="password" type={showPassword ? "text" : "password"} placeholder="Your password" value={formData.password} onChange={e => setFormData(p => ({ ...p, password: e.target.value }))} className="h-12 pl-10 pr-12" autoComplete="current-password" />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center text-ink-400 hover:text-ink-700" aria-label={showPassword ? "Hide password" : "Show password"}>
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+              <Button type="submit" size="lg" className="w-full" disabled={loginMutation.isPending || !pin || !formData.password}>
+                {loginMutation.isPending ? "Opening till…" : "Open till"}
+              </Button>
+              {isRestaurantDevice && (
+                <button type="button" onClick={() => setUseFallback(false)} className="w-full text-xs font-semibold text-purple-600 hover:text-purple-800">
+                  Back to quick staff-number login
+                </button>
+              )}
+            </form>
+          </div>
+          {/* Till keypad for the PIN */}
+          <div className="flex flex-col justify-center gap-2 bg-ink-50 p-5">
+            <div className="grid grid-cols-3 gap-2">
+              {KEYS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setPin(k === "clear" ? "" : k === "back" ? pin.slice(0, -1) : pin + k)}
+                  className={`flex h-14 items-center justify-center rounded-xl text-lg font-bold shadow-card transition-all active:scale-95 ${
+                    k === "clear" || k === "back" ? "bg-ink-100 text-ink-500 hover:bg-ink-200" : "bg-white text-ink hover:bg-purple-50 hover:text-purple-700"
+                  }`}
+                  aria-label={k === "back" ? "Delete" : k === "clear" ? "Clear" : k}
+                >
+                  {k === "back" ? <Delete className="h-5 w-5" /> : k === "clear" ? <span className="text-xs font-bold uppercase">Clear</span> : k}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-center text-[11px] text-ink-400">Your 5-digit staff number</p>
+          </div>
         </div>
       </AuthShell>
     );

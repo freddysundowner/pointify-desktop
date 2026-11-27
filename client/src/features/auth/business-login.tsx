@@ -43,11 +43,12 @@ export default function BusinessLogin() {
   if (!isMobile) {
     return (
       <AuthShell>
-        <button onClick={() => setLocation("/login")} className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-ink-500 hover:text-purple-700">
-          <ArrowLeft className="h-4 w-4" />
-          All sign-in options
+        <div className="p-8">
+        <button onClick={() => setLocation("/login")} className="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-purple-700">
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back
         </button>
-        <AuthHeading eyebrow="Business owner" title="Welcome back" subtitle="Sign in to manage your shops, stock and sales." />
+        <AuthHeading eyebrow="Owner" title="Sign in" subtitle="Manage your shops, stock and sales." />
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="email" className="text-ink-700">Email address</Label>
@@ -71,12 +72,13 @@ export default function BusinessLogin() {
             {isLoading ? "Signing in…" : "Sign in"}
           </Button>
         </form>
-        <p className="mt-8 text-center text-sm text-ink-500">
-          New to ReggyPOS?{" "}
+        </div>
+        <div className="border-t border-ink-100 bg-ink-50/60 py-3.5 text-center text-xs text-ink-500">
+          New here?{" "}
           <button onClick={() => setLocation("/signup")} className="font-semibold text-purple-600 hover:text-purple-800">
-            Create your business account
+            Create a business account
           </button>
-        </p>
+        </div>
       </AuthShell>
     );
   }

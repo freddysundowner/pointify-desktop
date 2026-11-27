@@ -1,100 +1,127 @@
-import type { ReactNode } from "react";
-import { BarChart3, Boxes, ScanBarcode, WifiOff } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Check, Wifi, WifiOff } from "lucide-react";
 import { BrandLogo } from "./logo";
+import { cn } from "@/lib/utils";
 
-const FEATURES = [
-  { icon: ScanBarcode, title: "Fast checkout", text: "Scan, tap and take cash, card or mobile money." },
-  { icon: Boxes, title: "Live stock", text: "Every sale updates stock across your shops." },
-  { icon: BarChart3, title: "Clear reports", text: "Profit, expenses and best sellers at a glance." },
-  { icon: WifiOff, title: "Keeps selling offline", text: "Sales sync as soon as you're back online." },
-];
+function useClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 15_000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
 
-const RECEIPT = [
-  { name: "Arabica Coffee 250g", qty: 2, price: "15.98" },
-  { name: "Whole Milk 1L", qty: 3, price: "4.47" },
-  { name: "Brown Bread Loaf", qty: 1, price: "1.99" },
-];
+function useOnline() {
+  const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
+  return online;
+}
 
-/** Split-screen frame for sign-in, sign-up and password screens (desktop). */
-export function AuthShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+const WIDTHS = { sm: "max-w-[440px]", md: "max-w-[520px]", lg: "max-w-[920px]" } as const;
+
+/**
+ * Full-screen till frame for sign-in, sign-up and shop setup: a status bar
+ * (brand, clock, connection) and one centred app panel. Used on desktop.
+ */
+export function AuthShell({ children, width = "sm" }: { children: ReactNode; width?: keyof typeof WIDTHS }) {
+  const now = useClock();
+  const online = useOnline();
   return (
-    <div className="min-h-screen grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] bg-background">
-      {/* Brand panel */}
-      <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-ink-950 p-12 text-white">
-        <div className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full bg-purple-600/40 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 translate-x-1/3 translate-y-1/3 rounded-full bg-purple-400/25 blur-3xl" />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{ backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)", backgroundSize: "28px 28px" }}
-        />
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-ink-950 text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(124,92,242,0.28),transparent_60%)]" />
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.05]"
+        style={{ backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)", backgroundSize: "24px 24px" }}
+      />
 
-        <BrandLogo tone="light" tagline="Point of sale" className="relative" markClassName="h-11 w-11" />
+      {/* Status bar */}
+      <header className="relative flex h-14 items-center justify-between border-b border-white/10 px-6">
+        <BrandLogo tone="light" markClassName="h-8 w-8" className="[&_div.text-xl]:text-base" />
+        <div className="flex items-center gap-5 text-sm">
+          <span className={cn("flex items-center gap-1.5 text-xs font-semibold", online ? "text-emerald-300" : "text-amber-300")}>
+            {online ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
+            {online ? "Online" : "Offline"}
+          </span>
+          <span className="hidden text-white/50 sm:inline">
+            {now.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}
+          </span>
+          <span className="font-semibold tabular-nums">{now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span>
+        </div>
+      </header>
 
-        <div className="relative max-w-lg">
-          <h2 className="text-4xl font-extrabold leading-[1.1] tracking-tight">
-            Run your whole shop
-            <br />
-            <span className="bg-gradient-to-r from-purple-300 to-purple-100 bg-clip-text text-transparent">from one screen.</span>
-          </h2>
-          <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6">
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="flex gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
-                  <Icon className="h-5 w-5 text-purple-200" />
-                </div>
-                <div>
-                  <div className="text-sm font-semibold">{title}</div>
-                  <div className="mt-0.5 text-xs leading-relaxed text-white/60">{text}</div>
-                </div>
-              </div>
-            ))}
-          </div>
+      {/* App panel */}
+      <main className="relative flex flex-1 items-center justify-center p-6">
+        <div className={cn("w-full overflow-hidden rounded-3xl bg-white text-ink shadow-2xl shadow-black/50 ring-1 ring-white/10", WIDTHS[width])}>
+          {children}
         </div>
-
-        {/* Receipt mock-up */}
-        <div className="relative ml-auto w-72 rotate-[-3deg] rounded-2xl bg-white p-5 text-ink shadow-2xl shadow-black/40">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-ink-400">Sale #1042</span>
-            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-600">PAID</span>
-          </div>
-          <div className="mt-3 space-y-2 border-y border-dashed border-ink-200 py-3">
-            {RECEIPT.map((r) => (
-              <div key={r.name} className="flex justify-between text-xs">
-                <span className="text-ink-600">
-                  {r.qty} × {r.name}
-                </span>
-                <span className="font-semibold tabular-nums">{r.price}</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-3 flex items-end justify-between">
-            <span className="text-xs font-semibold text-ink-500">Total</span>
-            <span className="text-2xl font-extrabold tabular-nums text-purple-700">$22.44</span>
-          </div>
-        </div>
-      </aside>
-
-      {/* Form side */}
-      <main className="flex min-h-screen flex-col px-6 py-10 sm:px-12">
-        <div className="lg:hidden">
-          <BrandLogo />
-        </div>
-        <div className="flex flex-1 items-center justify-center">
-          <div className="w-full max-w-md">{children}</div>
-        </div>
-        <p className="text-center text-xs text-ink-400">{footer ?? `© ${new Date().getFullYear()} ReggyPOS. All rights reserved.`}</p>
       </main>
+
+      <footer className="relative flex h-10 items-center justify-center text-[11px] text-white/35">
+        ReggyPOS · {now.getFullYear()}
+      </footer>
     </div>
   );
 }
 
-/** Large heading block used at the top of each auth form. */
+/** Title block at the top of an app panel. */
 export function AuthHeading({ eyebrow, title, subtitle }: { eyebrow?: string; title: string; subtitle?: string }) {
   return (
-    <div className="mb-8">
-      {eyebrow && <div className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-purple-600">{eyebrow}</div>}
-      <h1 className="text-3xl font-extrabold tracking-tight text-ink">{title}</h1>
-      {subtitle && <p className="mt-2 text-sm text-ink-500">{subtitle}</p>}
+    <div className="mb-6">
+      {eyebrow && <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-purple-600">{eyebrow}</div>}
+      <h1 className="text-2xl font-extrabold tracking-tight text-ink">{title}</h1>
+      {subtitle && <p className="mt-1.5 text-sm text-ink-500">{subtitle}</p>}
+    </div>
+  );
+}
+
+/** Two-column setup wizard inside the app panel: step rail on the left, form on the right. */
+export function SetupWizard({ step, children }: { step: 1 | 2; children: ReactNode }) {
+  const steps = [
+    { n: 1, title: "Your account", text: "Owner name, email and password" },
+    { n: 2, title: "Your shop", text: "Name, type, address and currency" },
+    { n: 3, title: "Start selling", text: "Add products and open the till" },
+  ];
+  return (
+    <div className="grid md:grid-cols-[260px_1fr]">
+      <aside className="hidden flex-col bg-ink-50 p-7 md:flex">
+        <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-400">Setup</div>
+        <ol className="mt-5 space-y-1">
+          {steps.map((s) => {
+            const done = s.n < step;
+            const active = s.n === step;
+            return (
+              <li key={s.n} className={cn("flex gap-3 rounded-xl p-3", active && "bg-white shadow-card")}>
+                <span
+                  className={cn(
+                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                    done ? "bg-emerald-500 text-white" : active ? "bg-purple-600 text-white" : "bg-ink-200 text-ink-500",
+                  )}
+                >
+                  {done ? <Check className="h-4 w-4" /> : s.n}
+                </span>
+                <div>
+                  <div className={cn("text-sm font-semibold", active ? "text-ink" : "text-ink-500")}>{s.title}</div>
+                  <div className="text-xs text-ink-400">{s.text}</div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="mt-auto rounded-xl border border-ink-200 bg-white p-4 text-xs leading-relaxed text-ink-500">
+          You can change everything later in <span className="font-semibold text-ink-700">Settings</span>.
+        </div>
+      </aside>
+      <div className="p-7 md:p-9">{children}</div>
     </div>
   );
 }
