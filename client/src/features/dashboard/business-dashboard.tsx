@@ -573,84 +573,18 @@ export default function BusinessDashboard() {
         {/* Today's Key Metrics */}
         <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-1 md:grid md:grid-cols-2 md:gap-4 lg:grid-cols-4 md:overflow-visible md:pb-0 w-full scrollbar-none"
              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-          <Link href="/sales" className="shrink-0 w-[45vw] snap-start md:w-auto md:shrink">
-            <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 transition-all cursor-pointer h-full">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1 md:p-6 md:pb-2">
-                <CardTitle className="text-xs md:text-sm font-medium text-blue-100">Today's Sales</CardTitle>
-                <DollarSign className="h-3.5 w-3.5 md:h-4 md:w-4 text-blue-200 shrink-0" />
-              </CardHeader>
-              <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
-                {canViewSales ? (
-                  <>
-                    <div className="text-lg md:text-2xl font-bold leading-tight">{formatCurrency(todayMetrics.sales)}</div>
-                    <p className="text-xs text-blue-100 mt-0.5">{todayMetrics.transactions} transactions</p>
-                  </>
-                ) : (
-                  <>
-                    <div className="text-lg md:text-2xl font-bold">•••••</div>
-                    <p className="text-xs text-blue-100 mt-0.5">Restricted</p>
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link href="/reports" className="shrink-0 w-[45vw] snap-start md:w-auto md:shrink">
-            <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white hover:from-green-600 hover:to-green-700 transition-all cursor-pointer h-full">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1 md:p-6 md:pb-2">
-                <CardTitle className="text-xs md:text-sm font-medium text-green-100">Today's Profit</CardTitle>
-                <TrendingUp className="h-3.5 w-3.5 md:h-4 md:w-4 text-green-200 shrink-0" />
-              </CardHeader>
-              <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
-                {canViewProfit ? (
-                  <>
-                    <div className="text-lg md:text-2xl font-bold leading-tight">{formatCurrency(todayMetrics.profit)}</div>
-                    <p className="text-xs text-green-100 mt-0.5">30% margin</p>
-                  </>
-                ) : (
-                  <>
-                    <div className="text-lg md:text-2xl font-bold">•••••</div>
-                    <p className="text-xs text-green-100 mt-0.5">Restricted</p>
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link href="/expenses" className="shrink-0 w-[45vw] snap-start md:w-auto md:shrink">
-            <Card className="bg-gradient-to-br from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 transition-all cursor-pointer h-full">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1 md:p-6 md:pb-2">
-                <CardTitle className="text-xs md:text-sm font-medium text-red-100">Today's Expenses</CardTitle>
-                <TrendingDown className="h-3.5 w-3.5 md:h-4 md:w-4 text-red-200 shrink-0" />
-              </CardHeader>
-              <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
-                {canViewExpenses ? (
-                  <>
-                    <div className="text-lg md:text-2xl font-bold leading-tight">{formatCurrency(todayMetrics.expenses)}</div>
-                    <p className="text-xs text-red-100 mt-0.5">Operating costs</p>
-                  </>
-                ) : (
-                  <>
-                    <div className="text-lg md:text-2xl font-bold">•••••</div>
-                    <p className="text-xs text-red-100 mt-0.5">Restricted</p>
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link href="/stock?filter=alerts" className="shrink-0 w-[45vw] snap-start md:w-auto md:shrink">
-            <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white hover:from-orange-600 hover:to-orange-700 transition-all cursor-pointer h-full">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1 md:p-6 md:pb-2">
-                <CardTitle className="text-xs md:text-sm font-medium text-orange-100">Stock Alerts</CardTitle>
-                <AlertTriangle className="h-3.5 w-3.5 md:h-4 md:w-4 text-orange-200 shrink-0" />
-              </CardHeader>
-              <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
-                <div className="text-lg md:text-2xl font-bold leading-tight">{lowStockProducts.length}</div>
-                <p className="text-xs text-orange-100 mt-0.5">Need attention</p>
-              </CardContent>
-            </Card>
-          </Link>
+          <KpiCard href="/sales" label="Today's sales" icon={DollarSign} tone="violet"
+            value={canViewSales ? formatCurrency(todayMetrics.sales) : "•••••"}
+            sub={canViewSales ? `${todayMetrics.transactions} ${todayMetrics.transactions === 1 ? "sale" : "sales"}` : "Restricted"} />
+          <KpiCard href="/reports" label="Today's profit" icon={TrendingUp} tone="emerald"
+            value={canViewProfit ? formatCurrency(todayMetrics.profit) : "•••••"}
+            sub={canViewProfit ? `${todayMetrics.sales > 0 ? Math.round((todayMetrics.profit / todayMetrics.sales) * 100) : 0}% margin` : "Restricted"} />
+          <KpiCard href="/expenses" label="Today's expenses" icon={TrendingDown} tone="rose"
+            value={canViewExpenses ? formatCurrency(todayMetrics.expenses) : "•••••"}
+            sub={canViewExpenses ? "Operating costs" : "Restricted"} />
+          <KpiCard href="/stock?filter=alerts" label="Stock alerts" icon={AlertTriangle} tone="amber"
+            value={String(lowStockProducts.length)}
+            sub={lowStockProducts.length ? "Products need restocking" : "All products stocked"} />
         </div>
 
         {/* ── Mobile-only: Inventory Insights ───────────────────────────── */}
@@ -956,5 +890,34 @@ export default function BusinessDashboard() {
         </div>
       </div>
     </DashboardLayout>
+  );
+}
+
+const KPI_TONES = {
+  violet: { icon: "bg-purple-50 text-purple-600", bar: "from-purple-500 to-purple-700" },
+  emerald: { icon: "bg-emerald-50 text-emerald-600", bar: "from-emerald-400 to-emerald-600" },
+  rose: { icon: "bg-rose-50 text-rose-600", bar: "from-rose-400 to-rose-600" },
+  amber: { icon: "bg-amber-50 text-amber-600", bar: "from-amber-400 to-amber-500" },
+} as const;
+
+/** One headline number on the dashboard (white card, coloured icon and accent). */
+function KpiCard({ href, label, icon: Icon, tone, value, sub }: {
+  href: string; label: string; icon: any; tone: keyof typeof KPI_TONES; value: string; sub: string;
+}) {
+  const t = KPI_TONES[tone];
+  return (
+    <Link href={href} className="shrink-0 w-[60vw] snap-start md:w-auto md:shrink">
+      <div className="group relative h-full overflow-hidden rounded-2xl border border-ink-100 bg-white p-4 md:p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift">
+        <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${t.bar}`} />
+        <div className="flex items-start justify-between">
+          <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">{label}</span>
+          <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${t.icon}`}>
+            <Icon className="h-[18px] w-[18px]" />
+          </span>
+        </div>
+        <div className="mt-3 text-2xl md:text-[28px] font-extrabold leading-none tracking-tight text-ink tabular-nums">{value}</div>
+        <div className="mt-2 text-xs font-medium text-ink-400">{sub}</div>
+      </div>
+    </Link>
   );
 }

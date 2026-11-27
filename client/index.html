@@ -3,24 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#9333ea" />
-    <meta name="description" content="ReggyPOS POS — An enterprise at your hand." />
+    <meta name="theme-color" content="#6842e3" />
+    <meta name="description" content="ReggyPOS — point of sale and inventory for modern shops." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ReggyPOS" />
     <!-- iOS splash screens -->
     <link rel="apple-touch-startup-image" href="/icon-512.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>ReggyPOS POS</title>
+    <title>ReggyPOS</title>
     <style>
-      html, body { margin: 0; padding: 0; background: #9333ea; height: 100%; }
+      html, body { margin: 0; padding: 0; background: #6842e3; height: 100%; }
       #root { height: 100%; }
       #splash {
         position: fixed; inset: 0; z-index: 99999;
-        background: linear-gradient(160deg, #9333ea 0%, #7c3aed 100%);
+        background: linear-gradient(160deg, #6842e3 0%, #3a257f 100%);
         display: flex; flex-direction: column;
         align-items: center; justify-content: center; gap: 24px;
       }
@@ -48,16 +51,16 @@
     <!-- Splash shown immediately, hidden once React mounts -->
     <div id="splash">
       <div id="splash-icon">
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-          <text x="24" y="34" text-anchor="middle" font-size="28" font-weight="800" fill="white" font-family="Arial,sans-serif">P</text>
+        <svg width="48" height="48" viewBox="0 0 512 512" fill="none">
+          <path d="M190 146h92c52 0 86 30 86 76 0 34-19 59-50 70l58 92h-62l-51-84h-21v84h-52V146zm52 44v66h38c22 0 36-13 36-33s-14-33-36-33h-38z" fill="#fff"/>
         </svg>
       </div>
       <div id="splash-spinner"></div>
-      <div id="splash-label">ReggyPOS POS</div>
+      <div id="splash-label">ReggyPOS</div>
     </div>
     <!-- Custom title bar — only visible when installed as an app with
          window-controls overlay; styled in index.css -->
-    <div id="app-titlebar">ReggyPOS POS</div>
+    <div id="app-titlebar">ReggyPOS</div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

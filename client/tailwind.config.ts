@@ -10,7 +10,23 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      fontFamily: {
+        sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+      },
+      boxShadow: {
+        card: "0 1px 2px rgba(16, 12, 40, 0.04), 0 1px 3px rgba(16, 12, 40, 0.06)",
+        lift: "0 10px 30px -12px rgba(52, 33, 145, 0.35)",
+      },
       colors: {
+        // ReggyPOS brand violet (also used wherever the code says "purple")
+        purple: {
+          50: "#f5f3ff", 100: "#ede8ff", 200: "#dcd3ff", 300: "#c0b0ff", 400: "#9d84fb",
+          500: "#7c5cf2", 600: "#6842e3", 700: "#5733c7", 800: "#462aa1", 900: "#3a257f", 950: "#22134f",
+        },
+        ink: {
+          DEFAULT: "#151230", 50: "#f6f6fa", 100: "#ececf3", 200: "#d6d5e3", 300: "#b3b1c9",
+          400: "#8a87a8", 500: "#686585", 600: "#4f4c6b", 700: "#3a3754", 800: "#25223d", 900: "#1b1833", 950: "#100e22",
+        },
         background: "var(--background)",
         foreground: "var(--foreground)",
         card: {

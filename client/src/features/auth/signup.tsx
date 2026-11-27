@@ -4,7 +4,7 @@ import { ArrowLeft, Eye, EyeOff, Building2, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthShell, AuthHeading } from "@/components/brand/auth-shell";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { API_ENDPOINTS, apiCall } from "@/lib/api-config";
@@ -71,25 +71,20 @@ export default function Signup() {
 
   if (!isMobile) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-white flex items-center justify-center px-4 py-8">
-        <div className="w-full max-w-2xl">
-          <Button variant="ghost" onClick={() => setLocation("/business-login")} className="mb-6 text-gray-600 hover:text-purple-600">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to login
-          </Button>
-          <Card className="shadow-lg border-0">
-            <CardHeader className="text-center space-y-4">
-              <div className="mx-auto w-16 h-16 bg-purple-600 rounded-2xl flex items-center justify-center">
-                <Building2 className="w-8 h-8 text-white" />
-              </div>
-              <div>
-                <CardTitle className="text-2xl font-bold text-gray-900">Create Account</CardTitle>
-                <CardDescription className="text-gray-600 mt-2">Start using ReggyPOS POS system</CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <AuthShell>
+        <button onClick={() => setLocation("/business-login")} className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-ink-500 hover:text-purple-700">
+          <ArrowLeft className="h-4 w-4" />
+          Back to sign in
+        </button>
+        <div className="mb-6 flex items-center gap-2 text-xs font-semibold">
+          <span className="flex items-center gap-1.5 rounded-full bg-purple-600 px-3 py-1 text-white">1 · Your account</span>
+          <span className="h-px w-6 bg-ink-200" />
+          <span className="rounded-full bg-ink-100 px-3 py-1 text-ink-500">2 · Your shop</span>
+        </div>
+        <AuthHeading title="Create your business account" subtitle="Free to start. Set up your first shop in the next step." />
+            <div>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="ownerName">Full Name</Label>
                     <Input id="ownerName" name="ownerName" type="text" placeholder="Enter your full name" value={formData.ownerName} onChange={handleInputChange} required className="h-12" />
@@ -138,8 +133,8 @@ export default function Signup() {
                     </Label>
                   </div>
                 </div>
-                <Button type="submit" className="w-full h-12 bg-purple-600 hover:bg-purple-700 text-white font-medium" disabled={isLoading}>
-                  {isLoading ? "Creating Account..." : "Create Account"}
+                <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+                  {isLoading ? "Creating account…" : "Create account"}
                 </Button>
               </form>
               <div className="mt-6 text-center">
@@ -150,13 +145,8 @@ export default function Signup() {
                   </Button>
                 </p>
               </div>
-            </CardContent>
-          </Card>
-          <div className="mt-8 text-center">
-            <p className="text-xs text-gray-400">© 2026 ReggyPOS. All rights reserved.</p>
-          </div>
-        </div>
-      </div>
+            </div>
+      </AuthShell>
     );
   }
 
@@ -172,11 +162,11 @@ export default function Signup() {
     color: "#374151", marginBottom: 6,
     fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif",
   };
-  const focusIn = (e: React.FocusEvent<HTMLInputElement>) => (e.currentTarget.style.borderColor = "#9333ea");
+  const focusIn = (e: React.FocusEvent<HTMLInputElement>) => (e.currentTarget.style.borderColor = "#6842e3");
   const focusOut = (e: React.FocusEvent<HTMLInputElement>) => (e.currentTarget.style.borderColor = "#e5e7eb");
 
   return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "linear-gradient(160deg,#7c3aed 0%,#9333ea 40%,#a855f7 100%)", paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "linear-gradient(160deg,#5733c7 0%,#6842e3 40%,#7c5cf2 100%)", paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div style={{ padding: "56px 20px 28px", display: "flex", flexDirection: "column", alignItems: "center", position: "relative", flexShrink: 0 }}>
         <button onClick={() => setLocation("/business-login")} style={{ position: "absolute", top: 56, left: 20, width: 36, height: 36, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
           <ArrowLeft style={{ width: 18, height: 18, color: "white" }} />
@@ -224,7 +214,7 @@ export default function Signup() {
             <input id="affliate" name="affliate" type="text" placeholder="Enter referral code" value={formData.affliate} onChange={handleInputChange} style={inputStyle} onFocus={focusIn} onBlur={focusOut} />
           </div>
           <label style={{ display: "flex", alignItems: "flex-start", gap: 12, cursor: "pointer", padding: "4px 0" }}>
-            <div onClick={() => setAcceptTerms(!acceptTerms)} style={{ width: 22, height: 22, borderRadius: 6, flexShrink: 0, marginTop: 1, border: acceptTerms ? "none" : "2px solid #d1d5db", background: acceptTerms ? "linear-gradient(135deg,#7c3aed,#9333ea)" : "white", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+            <div onClick={() => setAcceptTerms(!acceptTerms)} style={{ width: 22, height: 22, borderRadius: 6, flexShrink: 0, marginTop: 1, border: acceptTerms ? "none" : "2px solid #d1d5db", background: acceptTerms ? "linear-gradient(135deg,#5733c7,#6842e3)" : "white", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
               {acceptTerms && (
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
@@ -232,11 +222,11 @@ export default function Signup() {
               )}
             </div>
             <span style={{ fontSize: 13, color: "#4b5563", lineHeight: 1.5, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>
-              I agree to the <span style={{ color: "#9333ea", fontWeight: 600 }}>Terms of Service</span> and <span style={{ color: "#9333ea", fontWeight: 600 }}>Privacy Policy</span>
+              I agree to the <span style={{ color: "#6842e3", fontWeight: 600 }}>Terms of Service</span> and <span style={{ color: "#6842e3", fontWeight: 600 }}>Privacy Policy</span>
             </span>
           </label>
           <button type="submit" disabled={isLoading}
-            style={{ width: "100%", padding: "16px", borderRadius: 16, border: "none", background: isLoading ? "#c4b5fd" : "linear-gradient(135deg,#7c3aed,#9333ea)", color: "white", fontSize: 16, fontWeight: 700, cursor: isLoading ? "not-allowed" : "pointer", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif", WebkitTapHighlightColor: "transparent", transition: "transform 0.1s", marginTop: 4 }}
+            style={{ width: "100%", padding: "16px", borderRadius: 16, border: "none", background: isLoading ? "#c0b0ff" : "linear-gradient(135deg,#5733c7,#6842e3)", color: "white", fontSize: 16, fontWeight: 700, cursor: isLoading ? "not-allowed" : "pointer", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif", WebkitTapHighlightColor: "transparent", transition: "transform 0.1s", marginTop: 4 }}
             onPointerDown={e => !isLoading && (e.currentTarget.style.transform = "scale(0.97)")}
             onPointerUp={e => (e.currentTarget.style.transform = "scale(1)")}
             onPointerLeave={e => (e.currentTarget.style.transform = "scale(1)")}
@@ -245,7 +235,7 @@ export default function Signup() {
           </button>
           <p style={{ textAlign: "center", fontSize: 14, color: "#6b7280", margin: 0, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>
             Already have an account?{" "}
-            <button type="button" onClick={() => setLocation("/business-login")} style={{ background: "none", border: "none", color: "#9333ea", fontWeight: 700, fontSize: 14, cursor: "pointer", padding: 0, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>
+            <button type="button" onClick={() => setLocation("/business-login")} style={{ background: "none", border: "none", color: "#6842e3", fontWeight: 700, fontSize: 14, cursor: "pointer", padding: 0, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>
               Sign in
             </button>
           </p>

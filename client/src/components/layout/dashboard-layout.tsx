@@ -5,6 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Menu, X, Home, ScanBarcode, Package, BarChart3, History, Settings, User, LogOut, Store, ChevronDown, ChevronRight, TrendingUp, Receipt, ShoppingCart, Users, Truck, DollarSign, UserCheck, FileText, Shield, Edit, Clock, MoreHorizontal, Bell, Lock, BedDouble, CalendarDays, Plus, ArrowLeft } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/features/auth/useAuth";
+import { BrandLogo, BrandMark } from "@/components/brand/logo";
 import { useAttendantAuth } from "@/contexts/AttendantAuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { navItems, menuGroups, getMenuGroups } from "@/lib/navigation";
@@ -124,6 +125,16 @@ export default function DashboardLayout({ children, title, isDashboard = false }
   const canCreateBookings = isAdminUser || hasAttendantPermission('bookings', 'create_bookings');
   const canViewBookingsReport = isAdminUser || hasAttendantPermission('bookings', 'view_reports');
 
+  // F2 opens the till from anywhere in the back office.
+  useEffect(() => {
+    if (isAttendantRoute || isSubscriptionExpired) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "F2") { e.preventDefault(); setLocation(posRoute); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isAttendantRoute, isSubscriptionExpired, posRoute]);
+
   const handleLogout = () => {
     logout();
     toast({
@@ -133,144 +144,111 @@ export default function DashboardLayout({ children, title, isDashboard = false }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       {/* Desktop Sidebar - Hidden for attendant routes */}
       {!isAttendantRoute && (
-        <div className="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 lg:bg-gradient-to-b lg:from-purple-900 lg:via-purple-800 lg:to-purple-900 lg:shadow-2xl lg:border-r lg:border-purple-700/50 lg:z-40">
-          <div className="flex-1 h-0 overflow-y-auto overflow-x-hidden p-4 scrollbar-thin scrollbar-thumb-purple-700 scrollbar-track-purple-900/30">
+        <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:z-40 bg-ink-950 text-white">
+          <div className="px-5 pt-6 pb-4">
             <Link href="/dashboard">
-              <div className="flex items-center cursor-pointer group mb-8">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-purple-600 rounded-2xl flex items-center justify-center group-hover:scale-105 transition-transform shadow-lg">
-                  <Store className="h-6 w-6 text-white" />
-                </div>
-                <div className="ml-4">
-                  <h1 className="text-xl font-bold text-white tracking-tight">ReggyPOS</h1>
-                  <p className="text-xs text-purple-300 font-medium">Business Suite</p>
-                </div>
+              <div className="cursor-pointer">
+                <BrandLogo tone="light" tagline={(shopData as any)?.name || "Business suite"} markClassName="h-10 w-10" />
               </div>
             </Link>
-            
-            <nav className="space-y-1">
-              {isSubscriptionExpired ? (
-                // Show subscription expired message and link to subscription page
-                <div className="space-y-4">
-                  <div className="bg-red-500/20 border border-red-400/30 rounded-xl p-4">
-                    <div className="flex items-center mb-2">
-                      <div className="p-2 rounded-lg mr-3 bg-red-500/20 text-red-300">
-                        <Settings className="w-5 h-5" />
-                      </div>
-                      <span className="text-red-300 font-medium text-sm">Subscription Expired</span>
-                    </div>
-                    <p className="text-red-200/80 text-xs leading-relaxed mb-3">
-                      Your subscription has expired. Please renew to continue using ReggyPOS features.
-                    </p>
+            {!isSubscriptionExpired && (
+              <Link href={posRoute}>
+                <div className="mt-6 flex cursor-pointer items-center justify-between rounded-xl bg-gradient-to-r from-purple-500 to-purple-700 px-4 py-3 shadow-lg shadow-purple-900/40 transition-transform hover:-translate-y-0.5">
+                  <div className="flex items-center gap-3">
+                    <ScanBarcode className="h-5 w-5" />
+                    <span className="text-sm font-bold">Open POS</span>
                   </div>
-                  
-                  <Link href="/subscription">
-                    <div className={`group flex items-center px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer ${
-                      location === '/subscription'
-                        ? "bg-gradient-to-r from-purple-500/20 to-purple-400/20 border border-purple-400/30 shadow-lg" 
-                        : "hover:bg-purple-700/50 hover:translate-x-1"
-                    }`}>
-                      <div className={`p-2 rounded-lg mr-4 transition-colors ${
-                        location === '/subscription' ? "bg-purple-500/20 text-purple-300" : "text-purple-400 group-hover:bg-purple-600/50 group-hover:text-purple-200"
-                      }`}>
-                        <Settings className="w-5 h-5" />
-                      </div>
-                      <span className={`text-sm font-medium transition-colors ${
-                        location === '/subscription' ? "text-white" : "text-purple-100 group-hover:text-white"
-                      }`}>
-                        Manage Subscription
-                      </span>
-                    </div>
-                  </Link>
+                  <kbd className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white/80">F2</kbd>
                 </div>
-              ) : (
-                // Show normal navigation when subscription is active
-                <>
-                  {mainNavItems.map((item) => {
+              </Link>
+            )}
+          </div>
+
+          <nav className="flex-1 h-0 overflow-y-auto overflow-x-hidden px-3 pb-4 scrollbar-hide">
+            {isSubscriptionExpired ? (
+              <div className="space-y-3 px-2">
+                <div className="rounded-xl border border-red-400/30 bg-red-500/10 p-4">
+                  <div className="mb-1 text-sm font-semibold text-red-300">Subscription expired</div>
+                  <p className="text-xs leading-relaxed text-red-200/80">Renew to keep using ReggyPOS.</p>
+                </div>
+                <Link href="/subscription">
+                  <div className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${location === '/subscription' ? "bg-white/10 text-white" : "text-ink-300 hover:bg-white/5 hover:text-white"}`}>
+                    <Settings className="h-[18px] w-[18px]" />
+                    Manage subscription
+                  </div>
+                </Link>
+              </div>
+            ) : (
+              <>
+                <div className="space-y-0.5">
+                  {mainNavItems.filter((item) => item.href !== posRoute).map((item) => {
                     const isActive = location === item.href;
                     return (
                       <Link key={item.href} href={item.href}>
-                        <div className={`group flex items-center px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer ${
-                          isActive 
-                            ? "bg-gradient-to-r from-purple-500/20 to-purple-400/20 border border-purple-400/30 shadow-lg" 
-                            : "hover:bg-purple-700/50 hover:translate-x-1"
-                        }`}>
-                          <div className={`p-2 rounded-lg mr-4 transition-colors ${
-                            isActive ? "bg-purple-500/20 text-purple-300" : "text-purple-400 group-hover:bg-purple-600/50 group-hover:text-purple-200"
-                          }`}>
-                            <item.icon className="w-5 h-5" />
-                          </div>
-                          <span className={`text-sm font-medium transition-colors ${
-                            isActive ? "text-white" : "text-purple-100 group-hover:text-white"
-                          }`}>
-                            {item.label}
-                          </span>
+                        <div className={`relative flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? "bg-white/10 text-white" : "text-ink-300 hover:bg-white/5 hover:text-white"}`}>
+                          {isActive && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-purple-400" />}
+                          <item.icon className="h-[18px] w-[18px]" />
+                          {item.label}
                         </div>
                       </Link>
                     );
                   })}
-
-                  {getMenuGroups(isAttendantRoute, isRestaurantShop, isGuestHouseShop).map((group) => {
-                const isGroupActive = group.key === 'accounts' ? true : group.items.some(item => location === item.href);
-                return (
-                <div key={group.key} className="pt-2">
-                  <button
-                    onClick={() => toggleMenu(group.key)}
-                    className={`w-full group flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 hover:bg-purple-700/50 hover:translate-x-1 ${
-                      isGroupActive ? "bg-purple-500/20" : ""
-                    }`}
-                  >
-                    <div className="flex items-center">
-                      <div className={`p-2 rounded-lg mr-4 transition-colors ${
-                        isGroupActive ? "bg-purple-500/20 text-purple-300" : "text-purple-400 group-hover:bg-purple-600/50 group-hover:text-purple-200"
-                      }`}>
-                        <group.icon className="w-5 h-5" />
-                      </div>
-                      <span className={`text-sm font-medium transition-colors ${
-                        isGroupActive ? "text-white" : "text-purple-100 group-hover:text-white"
-                      }`}>
-                        {group.label}
-                      </span>
-                    </div>
-                    <div className="text-purple-400 group-hover:text-purple-200 transition-colors">
-                      {expandedMenus[group.key] ? (
-                        <ChevronDown className="w-4 h-4" />
-                      ) : (
-                        <ChevronRight className="w-4 h-4" />
-                      )}
-                    </div>
-                  </button>
-                  
-                  {expandedMenus[group.key] && (
-                    <div className="ml-6 mt-1 space-y-1">
-                      {group.items.map((item) => {
-                        const isActive = location === item.href;
-                        return (
-                          <Link key={item.href} href={item.href}>
-                            <div className={`flex items-center px-4 py-2 rounded-lg transition-all duration-200 cursor-pointer ${
-                              isActive 
-                                ? "bg-purple-500/20 text-purple-300 border border-purple-400/30" 
-                                : "text-purple-200 hover:bg-purple-700/30 hover:text-white"
-                            }`}>
-                              <span className="text-sm">{item.label}</span>
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
                 </div>
-                );
-              })}
-                </>
-              )}
-            </nav>
+                <div className="mt-5 mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-500">Manage</div>
+                <div className="space-y-0.5">
+                  {getMenuGroups(isAttendantRoute, isRestaurantShop, isGuestHouseShop).map((group) => {
+                    const isGroupActive = group.items.some((item) => location === item.href);
+                    const open = !!expandedMenus[group.key];
+                    return (
+                      <div key={group.key}>
+                        <button
+                          onClick={() => toggleMenu(group.key)}
+                          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isGroupActive ? "text-white" : "text-ink-300 hover:bg-white/5 hover:text-white"}`}
+                        >
+                          <group.icon className={`h-[18px] w-[18px] ${isGroupActive ? "text-purple-300" : ""}`} />
+                          <span className="flex-1 text-left">{group.label}</span>
+                          <ChevronDown className={`h-4 w-4 text-ink-500 transition-transform ${open ? "" : "-rotate-90"}`} />
+                        </button>
+                        {open && (
+                          <div className="mb-1 ml-[21px] space-y-0.5 border-l border-white/10 pl-3">
+                            {group.items.map((item) => {
+                              const isActive = location === item.href;
+                              return (
+                                <Link key={item.href} href={item.href}>
+                                  <div className={`cursor-pointer rounded-md px-3 py-1.5 text-[13px] transition-colors ${isActive ? "bg-purple-500/20 font-semibold text-white" : "text-ink-400 hover:bg-white/5 hover:text-white"}`}>
+                                    {item.label}
+                                  </div>
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </nav>
 
-
-        </div>
-        </div>
+          <div className="border-t border-white/10 p-3">
+            <div className="flex items-center gap-3 rounded-xl px-2 py-2">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-purple-400 to-purple-700 text-sm font-bold">
+                {(admin?.username || admin?.email || "A")[0].toUpperCase()}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold">{admin?.username || "Admin"}</div>
+                <div className="truncate text-xs text-ink-400">{admin?.email}</div>
+              </div>
+              <button onClick={handleLogout} className="rounded-lg p-2 text-ink-400 hover:bg-white/10 hover:text-white" title="Sign out">
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </aside>
       )}
 
       {/* Mobile Menu Overlay - Hidden for attendant routes */}
@@ -280,12 +258,12 @@ export default function DashboardLayout({ children, title, isDashboard = false }
 
       {/* Mobile Menu - Hidden for attendant routes */}
       {!isAttendantRoute && (
-        <div className={`lg:hidden fixed top-0 left-0 h-screen w-80 max-w-[90vw] sm:max-w-[85vw] bg-gradient-to-b from-purple-900 via-purple-800 to-purple-900 z-50 transform transition-transform duration-300 shadow-2xl border-r border-purple-700/50 ${
+        <div className={`lg:hidden fixed top-0 left-0 h-screen w-80 max-w-[90vw] sm:max-w-[85vw] bg-ink-950 z-50 transform transition-transform duration-300 shadow-2xl border-r border-purple-700/50 ${
           isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}>
         <div className="flex flex-col h-full min-h-0">
           {/* Header - Fixed */}
-          <div className="flex-shrink-0 p-4 border-b border-purple-700/50">
+          <div className="flex-shrink-0 p-4 border-b border-white/10">
             <div className="flex items-center justify-between">
               <Link href="/dashboard">
                 <div className="flex items-center cursor-pointer group">
@@ -483,7 +461,7 @@ export default function DashboardLayout({ children, title, isDashboard = false }
       )}
 
       {/* ── Main Content + Desktop Header (column layout) ───────────────────── */}
-      <div className={`w-full ${!isAttendantRoute ? 'lg:pl-72' : ''}`}>
+      <div className={`w-full ${!isAttendantRoute ? 'lg:pl-64' : ''}`}>
 
         {/* Desktop Header — only shown on dashboard, so non-dashboard pages don't get two headers */}
         {!isAttendantRoute && (isDashboard || location === "/" || location === dashboardRoute) && (

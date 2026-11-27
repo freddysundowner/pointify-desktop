@@ -5,15 +5,54 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowRight, Store, CheckCircle } from "lucide-react";
+import { ArrowRight, Store, CheckCircle, ShoppingCart, Pill, Utensils, Wrench, Shirt, Cpu, Scissors, BedDouble, Warehouse, Coffee, BookOpen, Car, Sprout, Gem } from "lucide-react";
+import { AuthShell, AuthHeading } from "@/components/brand/auth-shell";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/features/auth/useAuth";
 import { apiCall } from "@/lib/api-config";
 import AddressInput from "@/components/ui/address-input";
 import { queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
-import { InitialSync } from "@/components/initial-sync";
+
+const CURRENCIES: [string, string][] = [
+  ["USD", "US Dollar"], ["EUR", "Euro"], ["GBP", "British Pound"], ["CAD", "Canadian Dollar"], ["AUD", "Australian Dollar"],
+  ["AED", "UAE Dirham"], ["INR", "Indian Rupee"], ["PKR", "Pakistani Rupee"], ["BDT", "Bangladeshi Taka"], ["PHP", "Philippine Peso"],
+  ["IDR", "Indonesian Rupiah"], ["MYR", "Malaysian Ringgit"], ["NGN", "Nigerian Naira"], ["GHS", "Ghanaian Cedi"], ["ZAR", "South African Rand"],
+  ["KES", "Kenyan Shilling"], ["UGX", "Ugandan Shilling"], ["TZS", "Tanzanian Shilling"], ["RWF", "Rwandan Franc"], ["EGP", "Egyptian Pound"],
+  ["SAR", "Saudi Riyal"], ["TRY", "Turkish Lira"], ["BRL", "Brazilian Real"], ["MXN", "Mexican Peso"],
+];
+const REGION_CURRENCY: Record<string, string> = {
+  US: "USD", GB: "GBP", CA: "CAD", AU: "AUD", AE: "AED", IN: "INR", PK: "PKR", BD: "BDT", PH: "PHP", ID: "IDR", MY: "MYR",
+  NG: "NGN", GH: "GHS", ZA: "ZAR", KE: "KES", UG: "UGX", TZ: "TZS", RW: "RWF", EG: "EGP", SA: "SAR", TR: "TRY", BR: "BRL", MX: "MXN",
+  DE: "EUR", FR: "EUR", ES: "EUR", IT: "EUR", NL: "EUR", IE: "EUR", PT: "EUR", BE: "EUR", AT: "EUR", FI: "EUR",
+};
+/** Currency for the browser's region, so most owners don't have to change it. */
+function defaultCurrency(): string {
+  try {
+    const region = new Intl.Locale(navigator.language).maximize().region || "";
+    return REGION_CURRENCY[region] || "USD";
+  } catch {
+    return "USD";
+  }
+}
+/** Icon for a business type name. */
+function businessIcon(name: string = "") {
+  const n = name.toLowerCase();
+  if (/super|grocer|mini.?mart|retail|shop|store/.test(n)) return /super|grocer/.test(n) ? ShoppingCart : Store;
+  if (/pharm|chemist|clinic|health/.test(n)) return Pill;
+  if (/restaurant|hotel|food|bar|cafe/.test(n)) return /cafe|coffee/.test(n) ? Coffee : Utensils;
+  if (/hardware|tool|construct/.test(n)) return Wrench;
+  if (/cloth|fashion|boutique|apparel/.test(n)) return Shirt;
+  if (/electr|phone|computer/.test(n)) return Cpu;
+  if (/salon|beauty|barber|spa|cosmetic/.test(n)) return Scissors;
+  if (/guest|lodg|hostel|bnb/.test(n)) return BedDouble;
+  if (/whole|distrib|warehouse/.test(n)) return Warehouse;
+  if (/book|station/.test(n)) return BookOpen;
+  if (/auto|car|spare|motor/.test(n)) return Car;
+  if (/agro|farm|vet/.test(n)) return Sprout;
+  if (/jewel/.test(n)) return Gem;
+  return Store;
+}
 
 interface ShopCategory {
   _id: string;
@@ -22,9 +61,7 @@ interface ShopCategory {
 
 export default function ShopOnboarding() {
   const [, setLocation] = useLocation();
-  const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
-  const [createdShop, setCreatedShop] = useState(null);
   const { admin, updateAdmin } = useAuth();
   const { toast } = useToast();
   
@@ -32,7 +69,7 @@ export default function ShopOnboarding() {
     name: "",
     category: "",
     address: "",
-    currency: "KES",
+    currency: defaultCurrency(),
     allowOnlineSelling: false,
   });
   const [placeDetails, setPlaceDetails] = useState<{
@@ -150,187 +187,91 @@ export default function ShopOnboarding() {
     }
   };
 
-  const handleSyncComplete = () => {
-    setStep(3);
-    // Redirect to dashboard after sync completion
-    setTimeout(() => {
-      setLocation('/dashboard');
-    }, 2000);
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-white">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Store className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome to ReggyPOS</h1>
-          <p className="text-gray-600">Let's set up your first shop to get started</p>
-        </div>
-
-        {/* Progress Steps */}
-        <div className="flex justify-center mb-8">
-          <div className="flex items-center space-x-4">
-            <div className={`flex items-center space-x-2 ${step >= 1 ? 'text-purple-600' : 'text-gray-400'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                step >= 1 ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-500'
-              }`}>
-                {step > 1 ? <CheckCircle className="w-4 h-4" /> : '1'}
-              </div>
-              <span className="text-sm font-medium">Create Shop</span>
-            </div>
-            <ArrowRight className="w-4 h-4 text-gray-400" />
-            <div className={`flex items-center space-x-2 ${step >= 2 ? 'text-purple-600' : 'text-gray-400'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                step >= 2 ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-500'
-              }`}>
-                {step > 2 ? <CheckCircle className="w-4 h-4" /> : '2'}
-              </div>
-              <span className="text-sm font-medium">Sync Data</span>
-            </div>
-            <ArrowRight className="w-4 h-4 text-gray-400" />
-            <div className={`flex items-center space-x-2 ${step >= 3 ? 'text-purple-600' : 'text-gray-400'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                step >= 3 ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-500'
-              }`}>
-                {step >= 3 ? <CheckCircle className="w-4 h-4" /> : '3'}
-              </div>
-              <span className="text-sm font-medium">Complete</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="max-w-2xl mx-auto">
-          {step === 1 ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>Set Up Your Primary Shop</CardTitle>
-                <CardDescription>
-                  This will be your main shop and primary business location. You can add more shops later.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  {/* Shop Name */}
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Shop Name *</Label>
-                    <Input
-                      id="name"
-                      type="text"
-                      value={formData.name}
-                      onChange={(e) => handleInputChange('name', e.target.value)}
-                      placeholder="Enter your shop name"
-                      required
-                    />
-                  </div>
-
-                  {/* Category */}
-                  {categories?.length > 0 ? <div className="space-y-2">
-                    <Label htmlFor="category">Category *</Label>
-                    <Select value={formData.category} onValueChange={(value) => handleInputChange('category', value)}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories?.map((category: ShopCategory) => (
-                          <SelectItem key={category._id} value={category._id}>
-                            {category.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div> : <> </>}
-
-                  {/* Address */}
-                  <div className="space-y-2">
-                    <Label htmlFor="address">Address *</Label>
-                    <AddressInput
-                      id="address"
-                      value={formData.address}
-                      onChange={handleAddressChange}
-                      placeholder="Enter your shop address"
-                      required
-                    />
-                  </div>
-
-                  {/* Currency */}
-                  <div className="space-y-2">
-                    <Label htmlFor="currency">Currency</Label>
-                    <Select value={formData.currency} onValueChange={(value) => handleInputChange('currency', value)}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="KES">KES - Kenyan Shilling</SelectItem>
-                        <SelectItem value="USD">USD - US Dollar</SelectItem>
-                        <SelectItem value="EUR">EUR - Euro</SelectItem>
-                        <SelectItem value="GBP">GBP - British Pound</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Allow Online Selling */}
-                  <div className="flex items-center space-x-2">
-                    <Switch
-                      id="allowOnlineSelling"
-                      checked={formData.allowOnlineSelling}
-                      onCheckedChange={(checked) => handleInputChange('allowOnlineSelling', checked)}
-                    />
-                    <Label htmlFor="allowOnlineSelling">Allow online selling</Label>
-                  </div>
-
-                  {/* Submit Button */}
-                  <Button 
-                    type="submit" 
-                    className="w-full bg-purple-600 hover:bg-purple-700" 
-                    disabled={isLoading}
-                  >
-                    {isLoading ? 'Creating Shop...' : 'Create Primary Shop'}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          ) : step === 2 ? (
-            <div className="space-y-6">
-              <Card className="text-center">
-                <CardContent className="pt-8">
-                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle className="w-8 h-8 text-green-600" />
-                  </div>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">Shop Created Successfully!</h2>
-                  <p className="text-gray-600 mb-6">
-                    Now let's sync your existing data from your mobile app to your desktop.
-                  </p>
-                </CardContent>
-              </Card>
-              
-              <InitialSync 
-                adminId={admin?._id} 
-                shopId={createdShop?._id}
-                onComplete={handleSyncComplete}
-              />
-            </div>
-          ) : (
-            <Card className="text-center">
-              <CardContent className="pt-8">
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle className="w-8 h-8 text-green-600" />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Setup Complete!</h2>
-                <p className="text-gray-600 mb-6">
-                  Your shop is ready and your data has been synced. You'll be redirected to your dashboard in a moment.
-                </p>
-                <Button onClick={() => setLocation('/dashboard')} className="bg-purple-600 hover:bg-purple-700">
-                  Go to Dashboard
-                </Button>
-              </CardContent>
-            </Card>
-          )}
-        </div>
+    <AuthShell>
+      <div className="mb-6 flex items-center gap-2 text-xs font-semibold">
+        <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">
+          <CheckCircle className="h-3.5 w-3.5" /> Your account
+        </span>
+        <span className="h-px w-6 bg-ink-200" />
+        <span className="rounded-full bg-purple-600 px-3 py-1 text-white">2 · Your shop</span>
       </div>
-    </div>
+      <AuthHeading
+        title={`Welcome${admin?.username ? `, ${String(admin.username).split(" ")[0]}` : ""}! Let's set up your shop`}
+        subtitle="This is your main location. You can add more shops and warehouses later."
+      />
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="space-y-2">
+          <Label htmlFor="name" className="text-ink-700">Shop name</Label>
+          <Input id="name" type="text" value={formData.name} onChange={(e) => handleInputChange("name", e.target.value)} placeholder="e.g. Sunrise Mini Mart" required className="h-12" autoFocus />
+        </div>
+
+        {(categories as ShopCategory[])?.length > 0 && (
+          <div className="space-y-2">
+            <Label className="text-ink-700">Type of business</Label>
+            <div className="grid grid-cols-3 gap-2">
+              {(categories as ShopCategory[]).slice(0, 9).map((category) => {
+                const Icon = businessIcon(category.name);
+                const selected = formData.category === category._id;
+                return (
+                  <button
+                    key={category._id}
+                    type="button"
+                    onClick={() => handleInputChange("category", category._id)}
+                    className={`flex flex-col items-center gap-2 rounded-xl border p-3 text-center text-xs font-semibold transition-all ${
+                      selected ? "border-purple-500 bg-purple-50 text-purple-800 ring-4 ring-purple-500/10" : "border-border bg-card text-ink-600 hover:border-purple-200 hover:bg-purple-50/40"
+                    }`}
+                  >
+                    <Icon className={`h-5 w-5 ${selected ? "text-purple-600" : "text-ink-400"}`} />
+                    <span className="leading-tight">{category.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {(categories as ShopCategory[]).length > 9 && (
+              <Select value={formData.category} onValueChange={(value) => handleInputChange("category", value)}>
+                <SelectTrigger className="h-11"><SelectValue placeholder="More business types…" /></SelectTrigger>
+                <SelectContent>
+                  {(categories as ShopCategory[]).map((category) => (
+                    <SelectItem key={category._id} value={category._id}>{category.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
+          <div className="space-y-2">
+            <Label htmlFor="address" className="text-ink-700">Address</Label>
+            <AddressInput id="address" value={formData.address} onChange={handleAddressChange} placeholder="Street, town" required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="currency" className="text-ink-700">Currency</Label>
+            <Select value={formData.currency} onValueChange={(value) => handleInputChange("currency", value)}>
+              <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {CURRENCIES.map(([code, name]) => (
+                  <SelectItem key={code} value={code}>{code} · {name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <label htmlFor="allowOnlineSelling" className="flex cursor-pointer items-center justify-between rounded-xl border border-border bg-card px-4 py-3">
+          <div>
+            <div className="text-sm font-semibold text-ink">Sell online too</div>
+            <div className="text-xs text-ink-500">Show this shop's products in the online catalogue.</div>
+          </div>
+          <Switch id="allowOnlineSelling" checked={formData.allowOnlineSelling} onCheckedChange={(checked) => handleInputChange("allowOnlineSelling", checked)} />
+        </label>
+
+        <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+          {isLoading ? "Creating your shop…" : "Create shop & open dashboard"}
+          {!isLoading && <ArrowRight className="h-4 w-4" />}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

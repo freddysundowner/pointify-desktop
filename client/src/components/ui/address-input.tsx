@@ -43,15 +43,19 @@ export default function AddressInput({
   // from an environment variable via /api/config. A browser Maps key is still
   // visible at runtime, so it must be referrer- and API-restricted in Google Cloud.
   const [apiKey, setApiKey] = useState<string | null>(null);
+  // false = no Google Maps key configured: plain text field, no spinner
+  const [mapsAvailable, setMapsAvailable] = useState(true);
 
   useEffect(() => {
     rawApiFetch('/api/config', { auth: 'none' }) // deliberate: public app config, needed pre-login
       .then(res => res.json())
       .then(config => {
         setApiKey(config.googleMapsApiKey || null);
+        if (!config.googleMapsApiKey) setMapsAvailable(false);
       })
       .catch(err => {
         console.error('Failed to fetch app config:', err);
+        setMapsAvailable(false);
       });
   }, []);
 
@@ -326,7 +330,7 @@ export default function AddressInput({
       }
       .pac-matched {
         font-weight: 600 !important;
-        color: #7c3aed !important;
+        color: #5733c7 !important;
       }
       .pac-item-query {
         font-size: 14px !important;
@@ -356,7 +360,7 @@ export default function AddressInput({
         autoComplete="off"
         disabled={isLoadingPlace}
       />
-      {!isLoaded && (
+      {!isLoaded && mapsAvailable && (
         <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">
           Loading...
         </div>

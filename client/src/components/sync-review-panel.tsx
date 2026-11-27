@@ -1,4 +1,5 @@
 import { CheckCircle2, RefreshCw, Trash2, Clock, AlertTriangle } from 'lucide-react';
+import { currencyCode } from "@/lib/money";
 import {
   Dialog,
   DialogContent,
@@ -103,7 +104,7 @@ export function SyncReviewPanel({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-foreground" data-testid={`text-sync-amount-${item.id}`}>
-              {isSale ? `Ksh ${saleAmount(item.data).toFixed(2)}` : typeLabel(item)}
+              {isSale ? `${currencyCode()} ${saleAmount(item.data).toFixed(2)}` : typeLabel(item)}
             </span>
             {isSale && (
               <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">

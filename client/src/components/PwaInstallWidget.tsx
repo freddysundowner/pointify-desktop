@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "wouter";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -23,6 +24,7 @@ function isInStandaloneMode() {
 const DISMISSED_KEY = "pwa_install_dismissed_v2";
 
 export function PwaInstallWidget() {
+  const [location] = useLocation();
   const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -61,7 +63,9 @@ export function PwaInstallWidget() {
     setPrompt(null);
   };
 
-  if (installed || dismissed) return null;
+  // Keep the till uncluttered: no floating install button on the POS screens.
+  const onTill = /(^|\/)pos(\/|$)/.test(location);
+  if (installed || dismissed || onTill) return null;
 
   const btnBase: React.CSSProperties = {
     position: "fixed",
@@ -71,7 +75,7 @@ export function PwaInstallWidget() {
     display: "flex",
     alignItems: "center",
     gap: "8px",
-    background: "linear-gradient(135deg, #9333ea, #7c3aed)",
+    background: "linear-gradient(135deg, #6842e3, #5733c7)",
     color: "white",
     border: "none",
     borderRadius: "999px",
@@ -118,7 +122,7 @@ export function PwaInstallWidget() {
                 Add to Home Screen
               </p>
               <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "12px" }}>
-                <div style={{ width: 36, height: 36, borderRadius: 8, background: "linear-gradient(135deg,#9333ea,#7c3aed)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 8, background: "linear-gradient(135deg,#6842e3,#5733c7)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                     <text x="12" y="17" textAnchor="middle" fontSize="14" fontWeight="bold" fill="white" fontFamily="Arial,sans-serif">R</text>
                   </svg>
@@ -139,7 +143,7 @@ export function PwaInstallWidget() {
                   </div>
                   {/* Arrow pointing up toward Chrome menu */}
                   <div style={{ textAlign: "center", marginBottom: "12px" }}>
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9333ea" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6842e3" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="12" y1="19" x2="12" y2="5" />
                       <polyline points="5 12 12 5 19 12" />
                     </svg>
@@ -155,7 +159,7 @@ export function PwaInstallWidget() {
                   </div>
                   {/* Arrow pointing down toward Safari toolbar */}
                   <div style={{ textAlign: "center", marginBottom: "12px" }}>
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9333ea" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6842e3" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="12" y1="5" x2="12" y2="19" />
                       <polyline points="19 12 12 19 5 12" />
                     </svg>
@@ -172,7 +176,7 @@ export function PwaInstallWidget() {
                 </button>
                 <button
                   onClick={() => setShowIosTooltip(false)}
-                  style={{ flex: 2, padding: "10px", borderRadius: "10px", border: "none", background: "linear-gradient(135deg,#9333ea,#7c3aed)", fontSize: "14px", color: "white", cursor: "pointer", fontWeight: 700 }}
+                  style={{ flex: 2, padding: "10px", borderRadius: "10px", border: "none", background: "linear-gradient(135deg,#6842e3,#5733c7)", fontSize: "14px", color: "white", cursor: "pointer", fontWeight: 700 }}
                 >
                   Got it
                 </button>
@@ -217,7 +221,7 @@ export function PwaInstallWidget() {
 
 function ShareIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9333ea" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ display: "inline", verticalAlign: "middle", margin: "0 2px" }}>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6842e3" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ display: "inline", verticalAlign: "middle", margin: "0 2px" }}>
       <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
       <polyline points="16 6 12 2 8 6" />
       <line x1="12" y1="2" x2="12" y2="15" />

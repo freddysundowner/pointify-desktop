@@ -5,7 +5,7 @@ import { Eye, EyeOff, User, Lock, ArrowLeft, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AuthShell, AuthHeading } from '@/components/brand/auth-shell';
 import { useToast } from '@/hooks/use-toast';
 import { useAttendantAuth } from '@/contexts/AttendantAuthContext';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -101,60 +101,43 @@ function AttendantLoginContent() {
 
   if (!isMobile) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-white flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
-          <div className="mb-4">
-            <Button variant="ghost" onClick={() => setLocation('/')} className="text-purple-600 hover:text-purple-800 hover:bg-purple-50">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Login Options
-            </Button>
+      <AuthShell>
+        <button onClick={() => setLocation('/')} className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-ink-500 hover:text-purple-700">
+          <ArrowLeft className="h-4 w-4" />
+          All sign-in options
+        </button>
+        <AuthHeading eyebrow="Staff" title="Open the till" subtitle="Sign in with your staff PIN and password." />
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="uniqueDigits" className="text-ink-700">Staff PIN</Label>
+            <div className="relative">
+              <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <Input id="uniqueDigits" type="text" inputMode="numeric" placeholder="5-digit PIN" value={formData.uniqueDigits} onChange={e => setFormData(p => ({ ...p, uniqueDigits: e.target.value }))} className="h-12 pl-10 text-lg font-semibold tracking-[0.3em] placeholder:tracking-normal placeholder:font-normal placeholder:text-base" autoComplete="username" />
+            </div>
           </div>
-          <Card className="shadow-lg border-purple-100">
-            <CardHeader className="text-center pb-2">
-              <div className="mx-auto w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center mb-4">
-                <div className="w-6 h-6 bg-white rounded-full"></div>
-              </div>
-              <CardTitle className="text-2xl font-bold text-gray-900">
-                <span className="text-purple-600">P</span>ointify Staff
-              </CardTitle>
-              <CardDescription className="text-purple-600">Enter your PIN and password to access the system</CardDescription>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="uniqueDigits" className="text-sm font-medium text-purple-700">Staff PIN</Label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-purple-400 h-4 w-4" />
-                    <Input id="uniqueDigits" type="text" placeholder="Enter your 5-digit PIN" value={formData.uniqueDigits} onChange={e => setFormData(p => ({ ...p, uniqueDigits: e.target.value }))} className="pl-10 h-12 border-purple-200 focus:border-purple-500 focus:ring-purple-500" autoComplete="username" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password" className="text-sm font-medium text-purple-700">Password</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-purple-400 h-4 w-4" />
-                    <Input id="password" type={showPassword ? "text" : "password"} placeholder="Enter your password" value={formData.password} onChange={e => setFormData(p => ({ ...p, password: e.target.value }))} className="pl-10 pr-10 h-12 border-purple-200 focus:border-purple-500 focus:ring-purple-500" autoComplete="current-password" />
-                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 transform -translate-y-1/2 text-purple-400 hover:text-purple-600">
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-                <Button type="submit" className="w-full h-12 bg-purple-600 hover:bg-purple-700 text-white font-medium" disabled={loginMutation.isPending}>
-                  {loginMutation.isPending ? "Signing In..." : "Sign In"}
-                </Button>
-              </form>
-              <div className="mt-6 text-center">
-                {isRestaurantDevice && (
-                  <button type="button" onClick={() => setUseFallback(false)} className="text-xs text-purple-600 hover:text-purple-800 mb-2 underline">
-                    Back to quick staff-number login
-                  </button>
-                )}
-                <p className="text-xs text-gray-500">Need help? Contact your administrator</p>
-                <p className="text-xs text-gray-400 mt-1">PIN: Your 5-digit staff identification number</p>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="space-y-2">
+            <Label htmlFor="password" className="text-ink-700">Password</Label>
+            <div className="relative">
+              <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <Input id="password" type={showPassword ? "text" : "password"} placeholder="Your password" value={formData.password} onChange={e => setFormData(p => ({ ...p, password: e.target.value }))} className="h-12 pl-10 pr-12" autoComplete="current-password" />
+              <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center text-ink-400 hover:text-ink-700" aria-label={showPassword ? "Hide password" : "Show password"}>
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+          <Button type="submit" size="lg" className="w-full" disabled={loginMutation.isPending}>
+            {loginMutation.isPending ? "Signing in…" : "Open till"}
+          </Button>
+        </form>
+        <div className="mt-8 text-center">
+          {isRestaurantDevice && (
+            <button type="button" onClick={() => setUseFallback(false)} className="mb-2 text-xs font-semibold text-purple-600 hover:text-purple-800">
+              Back to quick staff-number login
+            </button>
+          )}
+          <p className="text-xs text-ink-400">Your PIN is the 5-digit staff number from your manager.</p>
         </div>
-      </div>
+      </AuthShell>
     );
   }
 
@@ -172,7 +155,7 @@ function AttendantLoginContent() {
   };
 
   return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "linear-gradient(160deg,#7c3aed 0%,#9333ea 40%,#a855f7 100%)", paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "linear-gradient(160deg,#5733c7 0%,#6842e3 40%,#7c5cf2 100%)", paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div style={{ padding: "56px 20px 32px", display: "flex", flexDirection: "column", alignItems: "center", position: "relative" }}>
         <button onClick={() => setLocation("/login")} style={{ position: "absolute", top: 56, left: 20, width: 36, height: 36, borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
           <ArrowLeft style={{ width: 18, height: 18, color: "white" }} />
@@ -190,7 +173,7 @@ function AttendantLoginContent() {
             <div style={{ position: "relative" }}>
               <User style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", width: 18, height: 18, color: "#9ca3af" }} />
               <input id="uniqueDigits" type="text" placeholder="Enter your 5-digit PIN" value={formData.uniqueDigits} onChange={e => setFormData(p => ({ ...p, uniqueDigits: e.target.value }))} style={inputStyle} autoComplete="username"
-                onFocus={e => (e.currentTarget.style.borderColor = "#9333ea")}
+                onFocus={e => (e.currentTarget.style.borderColor = "#6842e3")}
                 onBlur={e => (e.currentTarget.style.borderColor = "#e5e7eb")} />
             </div>
           </div>
@@ -199,7 +182,7 @@ function AttendantLoginContent() {
             <div style={{ position: "relative" }}>
               <Lock style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", width: 18, height: 18, color: "#9ca3af" }} />
               <input id="password" type={showPassword ? "text" : "password"} placeholder="Enter your password" value={formData.password} onChange={e => setFormData(p => ({ ...p, password: e.target.value }))} style={{ ...inputStyle, paddingRight: 48 }} autoComplete="current-password"
-                onFocus={e => (e.currentTarget.style.borderColor = "#9333ea")}
+                onFocus={e => (e.currentTarget.style.borderColor = "#6842e3")}
                 onBlur={e => (e.currentTarget.style.borderColor = "#e5e7eb")} />
               <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex", color: "#9ca3af" }}>
                 {showPassword ? <EyeOff style={{ width: 18, height: 18 }} /> : <Eye style={{ width: 18, height: 18 }} />}
@@ -207,7 +190,7 @@ function AttendantLoginContent() {
             </div>
           </div>
           <button type="submit" disabled={loginMutation.isPending}
-            style={{ width: "100%", padding: "16px", borderRadius: 16, border: "none", background: loginMutation.isPending ? "#c4b5fd" : "linear-gradient(135deg,#7c3aed,#9333ea)", color: "white", fontSize: 16, fontWeight: 700, cursor: loginMutation.isPending ? "not-allowed" : "pointer", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif", WebkitTapHighlightColor: "transparent", transition: "transform 0.1s", marginTop: 4 }}
+            style={{ width: "100%", padding: "16px", borderRadius: 16, border: "none", background: loginMutation.isPending ? "#c0b0ff" : "linear-gradient(135deg,#5733c7,#6842e3)", color: "white", fontSize: 16, fontWeight: 700, cursor: loginMutation.isPending ? "not-allowed" : "pointer", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif", WebkitTapHighlightColor: "transparent", transition: "transform 0.1s", marginTop: 4 }}
             onPointerDown={e => !loginMutation.isPending && (e.currentTarget.style.transform = "scale(0.97)")}
             onPointerUp={e => (e.currentTarget.style.transform = "scale(1)")}
             onPointerLeave={e => (e.currentTarget.style.transform = "scale(1)")}
@@ -216,7 +199,7 @@ function AttendantLoginContent() {
           </button>
         </form>
         {isRestaurantDevice && (
-          <button type="button" onClick={() => setUseFallback(false)} style={{ textAlign: "center", fontSize: 13, color: "#9333ea", margin: 0, background: "none", border: "none", cursor: "pointer", textDecoration: "underline", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>
+          <button type="button" onClick={() => setUseFallback(false)} style={{ textAlign: "center", fontSize: 13, color: "#6842e3", margin: 0, background: "none", border: "none", cursor: "pointer", textDecoration: "underline", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>
             Back to quick staff-number login
           </button>
         )}
@@ -232,7 +215,7 @@ function AttendantLoginContent() {
 export default function AttendantLogin() {
   return (
     <Suspense fallback={
-      <div style={{ minHeight: "100dvh", background: "linear-gradient(160deg,#7c3aed,#9333ea)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ minHeight: "100dvh", background: "linear-gradient(160deg,#5733c7,#6842e3)", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ width: 36, height: 36, border: "3px solid rgba(255,255,255,0.3)", borderTopColor: "white", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
       </div>
     }>

@@ -110,7 +110,7 @@ export default function RestaurantPinLogin({ onUsePasswordInstead }: RestaurantP
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(160deg,#7c3aed 0%,#9333ea 40%,#a855f7 100%)',
+        background: 'linear-gradient(160deg,#5733c7 0%,#6842e3 40%,#7c5cf2 100%)',
         padding: '24px',
       }}
     >

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { currencyCode } from "@/lib/money";
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
-import { MoreVertical, Search, Calculator, Package, Minus, Plus, Trash2, CreditCard, Wallet, Smartphone, Building, Banknote, Split, User, UserPlus, X, Edit3, Calendar, Clock, UserCheck, Grid3X3, Table, PlusCircle, Loader2, CheckCircle2, ArrowLeft, ShoppingCart, SlidersHorizontal, LayoutGrid, RefreshCw, Lock, Utensils } from "lucide-react";
+import { MoreVertical, Search, Calculator, Package, Minus, Plus, Trash2, CreditCard, Wallet, Smartphone, Building, Banknote, Split, User, UserPlus, X, Edit3, Calendar, Clock, UserCheck, Grid3X3, Table, PlusCircle, Loader2, CheckCircle2, ArrowLeft, ShoppingCart, SlidersHorizontal, LayoutGrid, RefreshCw, Lock, Utensils, ScanBarcode } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -68,6 +69,26 @@ interface ProductGridProps {
   orderId?: string;
 }
 
+
+
+// Soft colour per product name, so tiles without photos are easy to tell apart.
+const TILE_COLORS = [
+  "bg-violet-100 text-violet-700", "bg-sky-100 text-sky-700", "bg-emerald-100 text-emerald-700",
+  "bg-amber-100 text-amber-700", "bg-rose-100 text-rose-700", "bg-indigo-100 text-indigo-700",
+  "bg-teal-100 text-teal-700", "bg-orange-100 text-orange-700", "bg-fuchsia-100 text-fuchsia-700",
+];
+function tileColor(name: string = ""): string {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return TILE_COLORS[h % TILE_COLORS.length];
+}
+function initials(name: string = ""): string {
+  // Use words that start with a letter ("Bananas (1kg)" -> "BA", "Olive Oil 500ml" -> "OO").
+  const words = name.replace(/[^\p{L}\p{N} ]/gu, " ").split(/\s+/).filter((w) => /^\p{L}/u.test(w));
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return name.trim().slice(0, 2).toUpperCase() || "•";
+}
 
 export default function ProductGrid({
   activeCategory,
@@ -198,7 +219,7 @@ export default function ProductGrid({
   // Remember the user's last-selected view (Cards/Table) across visits.
   const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
     const saved = localStorage.getItem('pos-view-mode');
-    return saved === 'grid' || saved === 'table' ? saved : 'table';
+    return saved === 'grid' || saved === 'table' ? saved : 'grid';
   });
 
   useEffect(() => {
@@ -1334,7 +1355,7 @@ export default function ProductGrid({
       if (selectedPaymentMethod === "mpesa" && mpesaValidationEnforced && mpesaUnderpaid) {
         toast({
           title: "Payment Too Low",
-          description: `Verified payment (Ksh ${mpesaVerifyAmount!.toFixed(2)}) is less than the sale total (Ksh ${grandTotal.toFixed(2)}).`,
+          description: `Verified payment (${currencyCode()} ${mpesaVerifyAmount!.toFixed(2)}) is less than the sale total (${currencyCode()} ${grandTotal.toFixed(2)}).`,
           variant: "destructive",
         });
         return;
@@ -1373,7 +1394,7 @@ export default function ProductGrid({
         if (creditPaidInvalid) {
           toast({
             title: "Amount Paid Too High",
-            description: `Amount paid must be less than the total (Ksh ${grandTotal.toFixed(2)}). Use Cash if the customer is paying in full.`,
+            description: `Amount paid must be less than the total (${currencyCode()} ${grandTotal.toFixed(2)}). Use Cash if the customer is paying in full.`,
             variant: "destructive",
           });
           return;
@@ -1584,7 +1605,7 @@ export default function ProductGrid({
         toast({
           title: "Credit Sale Created",
           description: creditPaid > 0
-            ? `Ksh ${creditPaid.toFixed(2)} paid, Ksh ${creditBalance.toFixed(2)} on credit for ${selectedCustomer?.name || 'customer'} due ${creditDueDate}`
+            ? `${currencyCode()} ${creditPaid.toFixed(2)} paid, ${currencyCode()} ${creditBalance.toFixed(2)} on credit for ${selectedCustomer?.name || 'customer'} due ${creditDueDate}`
             : `Credit sale created for ${selectedCustomer?.name || 'customer'} due ${creditDueDate}`,
         });
       }
@@ -2186,7 +2207,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                           </p>
                         </div>
                         <span className="text-sm font-bold text-purple-600 ml-3 shrink-0">
-                          Ksh {getPriceForSaleType(product, saleType).toFixed(2)}
+                          {currencyCode()} {getPriceForSaleType(product, saleType).toFixed(2)}
                         </span>
                       </div>
                     );
@@ -2283,7 +2304,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
 
       <div className="flex flex-1 flex-col lg:flex-row overflow-hidden">
         {/* Left Panel - Transaction Form */}
-        <div className={`w-full lg:w-2/3 p-2 lg:p-6 bg-white ${showMobileCart ? 'flex flex-col flex-1 min-h-0 overflow-hidden' : viewMode === 'table' ? 'flex flex-col flex-1 min-h-0 overflow-hidden' : 'hidden lg:flex lg:flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden'}`}>
+        <div className={`w-full ${viewMode === 'grid' ? 'lg:w-[400px] xl:w-[440px] lg:flex-none lg:order-2 lg:border-l lg:border-ink-100' : 'lg:w-2/3'} p-2 lg:p-5 bg-white ${showMobileCart ? 'flex flex-col flex-1 min-h-0 overflow-hidden' : viewMode === 'table' ? 'flex flex-col flex-1 min-h-0 overflow-hidden' : 'hidden lg:flex lg:flex-col lg:min-h-0 lg:overflow-hidden'} ${viewMode === 'grid' ? '' : 'lg:flex-1'}`}>
           {/* Transaction ID + Date — desktop only */}
           <div className="hidden lg:grid grid-cols-2 gap-6 mb-6">
             <div>
@@ -2384,11 +2405,11 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-medium text-gray-600">
                       Bal: <span className={`font-bold ${parseFloat(selectedCustomer.wallet || '0') >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        Ksh {parseFloat(selectedCustomer.wallet || '0').toFixed(2)}
+                        {currencyCode()} {parseFloat(selectedCustomer.wallet || '0').toFixed(2)}
                       </span>
                     </span>
                     <span className="text-xs text-gray-400">
-                      Limit: Ksh {parseFloat(selectedCustomer.creditLimit || '0').toFixed(2)}
+                      Limit: {currencyCode()} {parseFloat(selectedCustomer.creditLimit || '0').toFixed(2)}
                     </span>
                   </div>
                 </div>
@@ -2478,7 +2499,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                           </div>
                           <div className="text-right ml-3">
                             <span className="text-sm font-semibold text-green-600">
-                              Ksh {getPriceForSaleType(product, saleType).toFixed(2)}
+                              {currencyCode()} {getPriceForSaleType(product, saleType).toFixed(2)}
                             </span>
                           </div>
                         </div>
@@ -2503,15 +2524,18 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
           )}
 
           {/* Items Table */}
-          <div className={`border border-gray-200 rounded-lg overflow-hidden shadow-sm flex-1 min-h-0 flex flex-col ${viewMode === 'table' ? 'mb-0 lg:mb-6' : 'mb-2 lg:mb-6'}`}>
-            <div className="bg-gray-50 px-3 py-1.5 lg:px-6 lg:py-3 border-b border-gray-200">
-              <h3 className="text-xs font-semibold text-gray-600">
-                Cart {cartItems.length > 0 && <span className="text-purple-600">({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})</span>}
-              </h3>
+          <div className={`border border-ink-100 rounded-2xl overflow-hidden flex-1 min-h-0 flex flex-col ${viewMode === 'table' ? 'mb-0 lg:mb-6' : 'mb-2 lg:mb-4'}`}>
+            <div className="flex items-center justify-between px-4 py-3 border-b border-ink-100">
+              <h3 className="text-sm font-bold text-ink">Current order</h3>
+              {cartItems.length > 0 && (
+                <span className="rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-bold text-purple-700">
+                  {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'}
+                </span>
+              )}
             </div>
 
             {/* Desktop Table Header */}
-            <div className="bg-gray-100 hidden lg:grid grid-cols-6 gap-2 lg:gap-4 px-3 lg:px-6 py-3 text-xs lg:text-sm font-medium text-gray-700 border-b border-gray-200">
+            <div className={`bg-gray-100 ${viewMode === 'grid' ? 'hidden' : 'hidden lg:grid'} grid-cols-6 gap-2 lg:gap-4 px-3 lg:px-6 py-3 text-xs lg:text-sm font-medium text-gray-700 border-b border-gray-200`}>
               <div className="col-span-1">Item Name</div>
               <div className="text-right">Unit Price</div>
               <div className="text-center">Qty</div>
@@ -2521,10 +2545,12 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
             </div>
             <div className="bg-white flex-1 min-h-0 overflow-y-auto overscroll-contain">
               {cartItems.length === 0 ? (
-                <div className="p-3 lg:p-12 text-center text-gray-500">
-                  <Package className="h-6 w-6 lg:h-16 lg:w-16 mx-auto mb-1 lg:mb-6 text-gray-300" />
-                  <p className="font-semibold text-xs lg:text-lg text-gray-600 mb-0.5 lg:mb-2">No items added</p>
-                  <p className="text-xs lg:text-base text-gray-400 hidden lg:block">Add products to start the transaction</p>
+                <div className="flex h-full flex-col items-center justify-center p-4 lg:p-10 text-center">
+                  <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-50 lg:h-16 lg:w-16">
+                    <ScanBarcode className="h-7 w-7 text-purple-500 lg:h-8 lg:w-8" />
+                  </div>
+                  <p className="text-sm font-bold text-ink lg:text-base">Ready for the next sale</p>
+                  <p className="mt-1 hidden text-sm text-ink-400 lg:block">Tap a product or scan a barcode to add it.</p>
                 </div>
               ) : (
                 <div>
@@ -2533,7 +2559,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                     return (
                       <div key={item.id}>
                         {/* Mobile Layout */}
-                        <div className="lg:hidden px-3 py-2 border-b border-gray-100 bg-white active:bg-gray-50">
+                        <div className={`${viewMode === 'grid' ? '' : 'lg:hidden'} px-3 py-2.5 border-b border-ink-100 bg-white active:bg-ink-50`}>
                           <div className="flex items-center gap-2">
                             <div className="flex-1 min-w-0">
                               <p className="font-semibold text-gray-900 text-[15px] truncate">{item.name}</p>
@@ -2542,12 +2568,12 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                               )}
                               <p className="text-gray-400 text-xs">
                                 {(item as any).manageByPrice ? "Sale amount: " : ""}
-                                Ksh {item.price.toFixed(2)}{(item as any).manageByPrice ? "" : " each"}
+                                {currencyCode()} {item.price.toFixed(2)}{(item as any).manageByPrice ? "" : " each"}
                                 {showBuyingPriceInCart && !(item as any).manageByPrice && (
-                                  <span className="text-gray-500 ml-1">(Buying: Ksh {Number((item as any).buyingPrice ?? 0).toFixed(2)})</span>
+                                  <span className="text-gray-500 ml-1">(Buying: {currencyCode()} {Number((item as any).buyingPrice ?? 0).toFixed(2)})</span>
                                 )}
                                 {(item.maxDiscount || 0) > 0 && (
-                                  <span className="text-green-500 ml-1">−Ksh {(item.discount || 0).toFixed(2)}</span>
+                                  <span className="text-green-500 ml-1">−{currencyCode()} {(item.discount || 0).toFixed(2)}</span>
                                 )}
                               </p>
                             </div>
@@ -2609,7 +2635,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                             </div>
                             )}
                             <p className="font-bold text-gray-900 text-[15px] shrink-0 min-w-[72px] whitespace-nowrap text-right tabular-nums">
-                              <span className="text-[11px] font-medium text-gray-400 mr-0.5">Ksh</span>
+                              <span className="text-[11px] font-medium text-gray-400 mr-0.5">{currencyCode()}</span>
                               {item.total.toFixed(2)}
                             </p>
                             <DropdownMenu>
@@ -2650,7 +2676,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                         </div>
                         
                         {/* Desktop Layout */}
-                        <div className="hidden lg:grid grid-cols-6 gap-2 lg:gap-4 px-3 lg:px-6 py-3 border-b border-gray-100 text-sm items-center bg-white hover:bg-purple-50/40 transition-colors group">
+                        <div className={`${viewMode === 'grid' ? 'hidden' : 'hidden lg:grid'} grid-cols-6 gap-2 lg:gap-4 px-3 lg:px-6 py-3 border-b border-gray-100 text-sm items-center bg-white hover:bg-purple-50/40 transition-colors group`}>
                           {/* Column 1: Item Name */}
                           <div className="text-left">
                             <p className="font-semibold text-gray-900 truncate">{item.name}</p>
@@ -2679,15 +2705,15 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                           
                           {/* Column 2: Unit Price */}
                           <div className="text-right">
-                            <p className="font-semibold text-gray-800">Ksh {item.price.toFixed(2)}</p>
+                            <p className="font-semibold text-gray-800">{currencyCode()} {item.price.toFixed(2)}</p>
                             {showBuyingPriceInCart && !(item as any).manageByPrice && (
-                              <p className="text-xs text-gray-500">Buying: Ksh {Number((item as any).buyingPrice ?? 0).toFixed(2)}</p>
+                              <p className="text-xs text-gray-500">Buying: {currencyCode()} {Number((item as any).buyingPrice ?? 0).toFixed(2)}</p>
                             )}
                             {(item as any).manageByPrice && (
                               <p className="text-xs text-purple-600">Sale amount</p>
                             )}
                             {(item.maxDiscount || 0) > 0 && (
-                              <p className="text-xs text-green-600">-Ksh {(item.discount || 0).toFixed(2)}</p>
+                              <p className="text-xs text-green-600">-{currencyCode()} {(item.discount || 0).toFixed(2)}</p>
                             )}
                           </div>
                           
@@ -2766,12 +2792,12 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                           
                           {/* Column 4: Tax */}
                           <div className="text-right">
-                            <p className="text-gray-500 tabular-nums">Ksh {itemTax.toFixed(2)}</p>
+                            <p className="text-gray-500 tabular-nums">{currencyCode()} {itemTax.toFixed(2)}</p>
                           </div>
                           
                           {/* Column 5: Subtotal */}
                           <div className="text-right">
-                            <p className="font-bold text-gray-900 tabular-nums">Ksh {item.total.toFixed(2)}</p>
+                            <p className="font-bold text-gray-900 tabular-nums">{currencyCode()} {item.total.toFixed(2)}</p>
                           </div>
                           
                           {/* Column 6: Remove */}
@@ -2806,12 +2832,12 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                 <div className="space-y-0">
                   <div className="flex justify-between items-center py-1">
                     <span className="text-xs font-medium text-gray-600">Discount</span>
-                    <span className="text-red-500 font-medium text-xs">- Ksh {totals.discount.toFixed(2)}</span>
+                    <span className="text-red-500 font-medium text-xs">- {currencyCode()} {totals.discount.toFixed(2)}</span>
                   </div>
                   {totals.tax > 0 && (
                   <div className="flex justify-between items-center py-1">
                     <span className="text-xs font-medium text-gray-600">Tax</span>
-                    <span className="font-medium text-gray-900 text-xs">Ksh {totals.tax.toFixed(2)}</span>
+                    <span className="font-medium text-gray-900 text-xs">{currencyCode()} {totals.tax.toFixed(2)}</span>
                   </div>
                   )}
                   <div className="flex justify-between items-center py-1">
@@ -2832,7 +2858,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                         </button>
                       )}
                     </div>
-                    <span className="font-medium text-xs text-gray-900">Ksh {extraChargeAmount.toFixed(2)}</span>
+                    <span className="font-medium text-xs text-gray-900">{currencyCode()} {extraChargeAmount.toFixed(2)}</span>
                   </div>
                   {showExtraChargeInput && (
                     <div className="bg-gray-100 rounded-lg p-2 space-y-1.5 mt-1">
@@ -2860,7 +2886,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                 <div className="bg-purple-600 text-white px-3 py-2 rounded-lg mt-1.5">
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-semibold">Grand Total:</span>
-                    <span className="text-base font-bold">Ksh {grandTotal.toFixed(2)}</span>
+                    <span className="text-base font-bold">{currencyCode()} {grandTotal.toFixed(2)}</span>
                   </div>
                 </div>
               </div>
@@ -2888,13 +2914,13 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
               <div className="space-y-1 lg:space-y-2">
                 <div className="flex justify-between items-center py-1">
                   <span className="text-xs lg:text-sm font-medium text-gray-700">Discount</span>
-                  <span className="text-red-500 font-medium text-xs lg:text-sm">- Ksh {totals.discount.toFixed(2)}</span>
+                  <span className="text-red-500 font-medium text-xs lg:text-sm">- {currencyCode()} {totals.discount.toFixed(2)}</span>
                 </div>
                 
                 {totals.tax > 0 && (
                 <div className="flex justify-between items-center py-1">
                   <span className="text-xs lg:text-sm font-medium text-gray-700">Tax</span>
-                  <span className="font-medium text-gray-900 text-xs lg:text-sm">Ksh {totals.tax.toFixed(2)}</span>
+                  <span className="font-medium text-gray-900 text-xs lg:text-sm">{currencyCode()} {totals.tax.toFixed(2)}</span>
                 </div>
                 )}
 
@@ -2920,7 +2946,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                       </Button>
                     )}
                   </div>
-                  <span className="font-medium text-gray-900 text-xs lg:text-sm">Ksh {extraChargeAmount.toFixed(2)}</span>
+                  <span className="font-medium text-gray-900 text-xs lg:text-sm">{currencyCode()} {extraChargeAmount.toFixed(2)}</span>
                 </div>
                 {showExtraChargeInput && (
                   <div className="bg-gray-100 rounded-lg p-2 space-y-1.5 mt-1">
@@ -2950,7 +2976,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
               <div className="bg-purple-600 text-white p-2 lg:p-4 rounded-lg mt-2 lg:mt-3">
                 <div className="flex justify-between items-center">
                   <span className="text-sm lg:text-lg font-semibold">Grand Total:</span>
-                  <span className="text-lg lg:text-xl font-bold">Ksh {grandTotal.toFixed(2)}</span>
+                  <span className="text-lg lg:text-xl font-bold">{currencyCode()} {grandTotal.toFixed(2)}</span>
                 </div>
               </div>
             </div>
@@ -2989,7 +3015,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
 
         {/* Right Panel - Products */}
         {viewMode === 'grid' && (
-          <div className={`w-full lg:w-1/3 bg-gray-50 p-2 lg:p-6 flex-col flex-1 min-h-0 overflow-y-auto lg:h-full lg:overflow-hidden pb-2 lg:pb-6 ${!showMobileCart ? 'flex' : 'hidden lg:flex'}`}>
+          <div className={`w-full lg:flex-1 lg:order-1 bg-background p-2 lg:p-5 flex-col flex-1 min-h-0 overflow-y-auto lg:h-full lg:overflow-hidden pb-2 lg:pb-6 ${!showMobileCart ? 'flex' : 'hidden lg:flex'}`}>
 
           {/* Product Grid — shown on all sizes */}
           <div className="flex flex-col bg-white rounded-xl lg:rounded-2xl p-2 lg:p-4 shadow-sm lg:shadow-lg lg:flex-1 lg:min-h-0 lg:overflow-hidden">
@@ -3031,7 +3057,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                 </div>
               ) : viewMode === 'grid' ? (
                 /* Grid View - Restaurant Style Cards */
-                <div className={`grid grid-cols-2 xl:grid-cols-3 gap-2 lg:gap-3 ${cartItems.length > 0 ? 'pb-28' : 'pb-4'} lg:pb-4`}>
+                <div className={`grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5 lg:gap-3.5 ${cartItems.length > 0 ? 'pb-28' : 'pb-4'} lg:pb-4`}>
                   {products.map((product: any) => {
                     const price = getPriceForSaleType(product, saleType);
                     const productId = product._id || product.id;
@@ -3046,17 +3072,17 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                     return (
                       <div
                         key={productId}
-                        className={`rounded-xl lg:rounded-xl cursor-pointer transition-all duration-150 overflow-hidden border active:scale-[0.97] select-none ${
+                        className={`group rounded-2xl cursor-pointer transition-all duration-150 overflow-hidden border bg-white select-none active:scale-[0.97] ${
                           isOutOfStock
-                            ? "bg-gray-50 border-gray-200 opacity-50 pointer-events-none"
+                            ? "border-ink-100 opacity-50 pointer-events-none grayscale"
                             : isLowStock
-                            ? "bg-amber-50 border-amber-200 active:border-amber-400 active:shadow-md"
-                            : "bg-white border-gray-100 active:border-purple-300 active:shadow-md shadow-sm"
+                            ? "border-amber-200 shadow-card hover:-translate-y-0.5 hover:shadow-lift"
+                            : "border-ink-100 shadow-card hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-lift"
                         }`}
                         onClick={() => !isOutOfStock && handleProductTap(product)}
                       >
-                        {/* Image area */}
-                        <div className="h-20 lg:h-24 bg-gradient-to-br from-purple-50 to-gray-100 flex items-center justify-center overflow-hidden">
+                        {/* Image area: photo, or a coloured tile with the product's initials */}
+                        <div className={`relative h-24 lg:h-28 flex items-center justify-center overflow-hidden ${imageUrl ? "bg-ink-50" : tileColor(productName)}`}>
                           {imageUrl ? (
                             <img
                               src={imageUrl}
@@ -3067,24 +3093,25 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                               }}
                             />
                           ) : (
-                            <Package className="h-7 w-7 lg:h-8 lg:w-8 text-purple-200" />
+                            <span className="text-2xl lg:text-3xl font-extrabold tracking-tight opacity-90">{initials(productName)}</span>
+                          )}
+                          {isVirtual ? (
+                            <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-sky-700 shadow-sm">Service</span>
+                          ) : isOutOfStock ? (
+                            <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-red-600 shadow-sm">Out of stock</span>
+                          ) : isLowStock ? (
+                            <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-amber-600 shadow-sm">Low · {quantity}</span>
+                          ) : (
+                            <span className="absolute top-2 right-2 rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm tabular-nums">{quantity}</span>
                           )}
                         </div>
                         {/* Content */}
-                        <div className="p-2.5 lg:p-2.5">
-                          <p className="text-xs lg:text-sm font-semibold text-gray-800 truncate leading-tight">{productName}</p>
-                          <p className="text-sm lg:text-sm font-bold text-purple-600 mt-0.5">Ksh {price.toFixed(2)}</p>
-                          <div className="mt-1.5">
-                            {isVirtual ? (
-                              <span className="text-[10px] text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-full font-medium">Service</span>
-                            ) : isOutOfStock ? (
-                              <span className="text-[10px] text-red-500 bg-red-50 px-1.5 py-0.5 rounded-full font-medium">Out of stock</span>
-                            ) : isLowStock ? (
-                              <span className="text-[10px] text-orange-500 bg-orange-50 px-1.5 py-0.5 rounded-full font-medium">Low: {quantity}</span>
-                            ) : (
-                              <span className="text-[10px] text-gray-400">In stock: {quantity}</span>
-                            )}
-                          </div>
+                        <div className="p-3">
+                          <p className="text-[13px] lg:text-sm font-semibold text-ink-800 leading-snug line-clamp-2 min-h-[2.5em]">{productName}</p>
+                          <p className="mt-1.5 text-base font-extrabold text-ink tabular-nums">
+                            <span className="mr-1 text-[11px] font-semibold text-ink-400">{currencyCode()}</span>
+                            {price.toFixed(2)}
+                          </p>
                         </div>
                       </div>
                     );
@@ -3151,13 +3178,13 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                 <div className="space-y-0 lg:space-y-4">
                   <div className="flex justify-between items-center py-1 lg:py-2">
                     <span className="text-xs lg:text-base font-medium text-gray-700">Discount</span>
-                    <span className="text-red-500 font-medium text-xs lg:text-base">- Ksh {totals.discount.toFixed(2)}</span>
+                    <span className="text-red-500 font-medium text-xs lg:text-base">- {currencyCode()} {totals.discount.toFixed(2)}</span>
                   </div>
                   
                   {totals.tax > 0 && (
                   <div className="flex justify-between items-center py-1 lg:py-2">
                     <span className="text-xs lg:text-base font-medium text-gray-700">Tax</span>
-                    <span className="font-medium text-gray-900 text-xs lg:text-base">Ksh {totals.tax.toFixed(2)}</span>
+                    <span className="font-medium text-gray-900 text-xs lg:text-base">{currencyCode()} {totals.tax.toFixed(2)}</span>
                   </div>
                   )}
 
@@ -3183,7 +3210,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                         </Button>
                       )}
                     </div>
-                    <span className="font-medium text-gray-900 text-xs lg:text-base">Ksh {extraChargeAmount.toFixed(2)}</span>
+                    <span className="font-medium text-gray-900 text-xs lg:text-base">{currencyCode()} {extraChargeAmount.toFixed(2)}</span>
                   </div>
                   {showExtraChargeInput && (
                     <div className="bg-gray-100 rounded-lg p-2 lg:p-3 space-y-2 mt-1">
@@ -3213,7 +3240,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                 <div className="bg-purple-600 text-white p-2.5 lg:p-6 rounded-lg mt-2 lg:mt-6">
                   <div className="flex justify-between items-center">
                     <span className="text-sm lg:text-xl font-semibold">Grand Total:</span>
-                    <span className="text-base lg:text-2xl font-bold">Ksh {grandTotal.toFixed(2)}</span>
+                    <span className="text-base lg:text-2xl font-bold">{currencyCode()} {grandTotal.toFixed(2)}</span>
                   </div>
                 </div>
               </div>
@@ -3273,7 +3300,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
               <span className="text-sm">View cart</span>
             </span>
             <span className="text-base font-bold" data-testid="text-cart-total">
-              Ksh {grandTotal.toFixed(0)}
+              {currencyCode()} {grandTotal.toFixed(0)}
             </span>
           </button>
         </div>
@@ -3309,7 +3336,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
             {/* Total */}
             <div className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-2">
               <span className="text-sm font-semibold text-gray-600">Total Amount:</span>
-              <span className="text-xl font-extrabold text-purple-600">Ksh {grandTotal.toFixed(2)}</span>
+              <span className="text-xl font-extrabold text-purple-600">{currencyCode()} {grandTotal.toFixed(2)}</span>
             </div>
 
             {showCardInterface ? (
@@ -3390,7 +3417,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                   <div className="space-y-2 bg-gray-50 rounded-xl p-3">
                     <label className="text-xs font-semibold text-gray-600 block">Cash Received</label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-semibold pointer-events-none">Ksh</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-semibold pointer-events-none">{currencyCode()}</span>
                       <Input
                         type="number"
                         step="0.01"
@@ -3433,7 +3460,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                       <span className={`text-xl font-extrabold ${
                         parseFloat(cashReceived) >= grandTotal ? "text-purple-600" : "text-gray-300"
                       }`}>
-                        Ksh {Math.max(0, (parseFloat(cashReceived) || 0) - grandTotal).toFixed(2)}
+                        {currencyCode()} {Math.max(0, (parseFloat(cashReceived) || 0) - grandTotal).toFixed(2)}
                       </span>
                     </div>
                   </div>
@@ -3448,7 +3475,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                         <Smartphone className="h-4 w-4 text-purple-600" />
                         <span className="text-sm font-medium text-purple-800">M-Pesa Payment</span>
                       </div>
-                      <span className="text-sm font-bold text-purple-700">Ksh {grandTotal.toFixed(2)}</span>
+                      <span className="text-sm font-bold text-purple-700">{currencyCode()} {grandTotal.toFixed(2)}</span>
                     </div>
 
                     {/* Flow A — STK push to the customer's phone */}
@@ -3556,16 +3583,16 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                           <p className="text-xs text-green-700 font-mono">Ref: {mpesaTransactionId}</p>
                         )}
                         {mpesaVerifyAmount != null && (
-                          <p className="text-xs text-green-700">Paid: Ksh {mpesaVerifyAmount.toFixed(2)}</p>
+                          <p className="text-xs text-green-700">Paid: {currencyCode()} {mpesaVerifyAmount.toFixed(2)}</p>
                         )}
                         {mpesaVerifyAmount != null && mpesaVerifyAmount < grandTotal - 0.01 && (
                           <p className="text-xs text-red-600 font-medium" data-testid="text-mpesa-underpaid">
-                            Underpaid: Ksh {mpesaVerifyAmount.toFixed(2)} received, but this sale totals Ksh {grandTotal.toFixed(2)}. Cannot complete.
+                            Underpaid: {currencyCode()} {mpesaVerifyAmount.toFixed(2)} received, but this sale totals {currencyCode()} {grandTotal.toFixed(2)}. Cannot complete.
                           </p>
                         )}
                         {mpesaVerifyAmount != null && mpesaVerifyAmount > grandTotal + 0.01 && (
                           <p className="text-xs text-orange-600 font-medium" data-testid="text-mpesa-overpaid">
-                            Overpaid: Ksh {mpesaVerifyAmount.toFixed(2)} received, sale totals Ksh {grandTotal.toFixed(2)}.
+                            Overpaid: {currencyCode()} {mpesaVerifyAmount.toFixed(2)} received, sale totals {currencyCode()} {grandTotal.toFixed(2)}.
                           </p>
                         )}
                       </div>
@@ -3653,7 +3680,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                               <div className="flex justify-between items-center">
                                 <span className="text-sm font-semibold text-gray-800">{c.payerName || "Unknown"}</span>
                                 {c.amount != null && (
-                                  <span className="text-sm font-bold text-purple-700">Ksh {c.amount.toFixed(2)}</span>
+                                  <span className="text-sm font-bold text-purple-700">{currencyCode()} {c.amount.toFixed(2)}</span>
                                 )}
                               </div>
                               <div className="flex justify-between items-center mt-0.5">
@@ -3748,9 +3775,9 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                         className="h-9 text-sm border-orange-200 bg-white focus:border-orange-400"
                       />
                       <div className="flex justify-between text-xs font-medium mt-1">
-                        <span className="text-gray-600">Paid: Ksh {creditPaid.toFixed(2)}</span>
+                        <span className="text-gray-600">Paid: {currencyCode()} {creditPaid.toFixed(2)}</span>
                         <span className={creditPaidInvalid ? "text-red-600" : "text-orange-700"}>
-                          On credit: Ksh {creditBalance.toFixed(2)}
+                          On credit: {currencyCode()} {creditBalance.toFixed(2)}
                         </span>
                       </div>
                       {creditPaidInvalid && (
@@ -3760,7 +3787,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                     {selectedCustomer && (
                       <div className="bg-white p-2 rounded-lg border border-orange-200 text-xs">
                         <p className="font-semibold text-gray-900">{selectedCustomer.name}</p>
-                        <p className="text-gray-500">Outstanding: Ksh {Math.abs(selectedCustomer.totalOutstanding || selectedCustomer.balance || 0).toFixed(2)}</p>
+                        <p className="text-gray-500">Outstanding: {currencyCode()} {Math.abs(selectedCustomer.totalOutstanding || selectedCustomer.balance || 0).toFixed(2)}</p>
                       </div>
                     )}
                   </div>
@@ -3792,8 +3819,8 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                       ))}
                     </div>
                     <div className="flex justify-between text-xs font-medium">
-                      <span className="text-gray-600">Total: Ksh {(splitAmounts.cash + splitAmounts.mpesa + splitAmounts.bank).toFixed(2)}</span>
-                      <span className="text-purple-600">Required: Ksh {grandTotal.toFixed(2)}</span>
+                      <span className="text-gray-600">Total: {currencyCode()} {(splitAmounts.cash + splitAmounts.mpesa + splitAmounts.bank).toFixed(2)}</span>
+                      <span className="text-purple-600">Required: {currencyCode()} {grandTotal.toFixed(2)}</span>
                     </div>
                   </div>
                 )}
@@ -4003,7 +4030,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                       </div>
                       <div className="p-2">
                         <p className="text-xs font-semibold text-gray-800 truncate leading-tight">{productName}</p>
-                        <p className="text-sm font-bold text-purple-600 mt-0.5">Ksh {price.toFixed(2)}</p>
+                        <p className="text-sm font-bold text-purple-600 mt-0.5">{currencyCode()} {price.toFixed(2)}</p>
                         {isOutOfStock && (
                           <span className="text-[10px] text-red-500 font-medium">Out of stock</span>
                         )}
@@ -4034,7 +4061,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
               data-testid="button-drawer-done"
             >
               {cartItems.length > 0
-                ? `Done · ${cartItems.length} item${cartItems.length !== 1 ? "s" : ""} · Ksh ${grandTotal.toFixed(2)}`
+                ? `Done · ${cartItems.length} item${cartItems.length !== 1 ? "s" : ""} · ${currencyCode()} ${grandTotal.toFixed(2)}`
                 : "Done"}
             </Button>
           </div>
@@ -4052,12 +4079,12 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
             {selectedPriceItem && (
               <div className="text-center">
                 <p className="text-lg font-semibold">{selectedPriceItem.name}</p>
-                <p className="text-sm text-gray-500">Current price: Ksh {selectedPriceItem.price.toFixed(2)}</p>
+                <p className="text-sm text-gray-500">Current price: {currencyCode()} {selectedPriceItem.price.toFixed(2)}</p>
               </div>
             )}
             
             <div className="space-y-2">
-              <label htmlFor="newPrice" className="text-sm font-medium">New Price (Ksh)</label>
+              <label htmlFor="newPrice" className="text-sm font-medium">New Price ({currencyCode()})</label>
               <Input
                 id="newPrice"
                 type="number"
@@ -4092,20 +4119,20 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
             {selectedDiscountItem && (
               <div className="text-center">
                 <p className="text-lg font-semibold">{selectedDiscountItem.name}</p>
-                <p className="text-sm text-gray-500">Current price: Ksh {selectedDiscountItem.price.toFixed(2)}</p>
+                <p className="text-sm text-gray-500">Current price: {currencyCode()} {selectedDiscountItem.price.toFixed(2)}</p>
                 <p className="text-sm text-gray-500">
-                  Max discount: Ksh {(selectedDiscountItem.maxDiscount || 0).toFixed(2)}
+                  Max discount: {currencyCode()} {(selectedDiscountItem.maxDiscount || 0).toFixed(2)}
                 </p>
                 {selectedDiscountItem.discount && selectedDiscountItem.discount > 0 && (
                   <p className="text-sm text-green-600">
-                    Current discount: Ksh {selectedDiscountItem.discount.toFixed(2)}
+                    Current discount: {currencyCode()} {selectedDiscountItem.discount.toFixed(2)}
                   </p>
                 )}
               </div>
             )}
             
             <div className="space-y-2">
-              <label htmlFor="discountAmount" className="text-sm font-medium">Discount Amount (Ksh)</label>
+              <label htmlFor="discountAmount" className="text-sm font-medium">Discount Amount ({currencyCode()})</label>
               <Input
                 id="discountAmount"
                 type="number"
@@ -4119,7 +4146,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                 autoFocus
               />
               <p className="text-xs text-gray-500">
-                Maximum allowed: Ksh {(selectedDiscountItem?.maxDiscount || 0).toFixed(2)}
+                Maximum allowed: {currencyCode()} {(selectedDiscountItem?.maxDiscount || 0).toFixed(2)}
               </p>
             </div>
           </div>
@@ -4424,7 +4451,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                             {outOfStock && <span className="ml-2 text-xs text-red-500">Out of stock</span>}
                           </div>
                           <span className="text-purple-600 font-semibold ml-3 shrink-0">
-                            Ksh {getPriceForSaleType(p, saleType).toFixed(2)}
+                            {currencyCode()} {getPriceForSaleType(p, saleType).toFixed(2)}
                           </span>
                         </div>
                       );
@@ -4434,7 +4461,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
               })()}
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-1 block">Price (Ksh)</label>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Price ({currencyCode()})</label>
               <Input
                 type="number"
                 placeholder="0.00"
@@ -4473,7 +4500,7 @@ ${ticket.note ? `<hr/><div>Note: ${ticket.note}</div>` : ''}
                 {customItemType === "product" && (
                   <>
                     <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">Buying Price (Ksh)</label>
+                      <label className="text-sm font-medium text-gray-700 mb-1 block">Buying Price ({currencyCode()})</label>
                       <Input
                         type="number"
                         placeholder="0.00"

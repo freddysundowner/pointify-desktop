@@ -1,5 +1,6 @@
 import { toast } from "./hooks/use-toast";
 import { useAppSelector } from "./store/hooks";
+import { currencyCode } from "./lib/money";
 
 export const APP_TIME_ZONE = 'Africa/Nairobi';
 
@@ -13,13 +14,21 @@ export const formatDate = (date: Date) => {
     });
 };
 
+  // Formats with the current shop's currency (falls back to the plain code if
+  // the browser doesn't know it).
   export const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-KE', {
-      style: 'currency',
-      currency: 'KES',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
+    const code = currencyCode();
+    try {
+      return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: code,
+        currencyDisplay: 'code',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      }).format(amount);
+    } catch {
+      return `${code} ${Number(amount || 0).toLocaleString()}`;
+    }
   };
 
 export  const formatTime = (date: Date) => {

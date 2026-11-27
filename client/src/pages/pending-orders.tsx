@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { currencyCode } from "@/lib/money";
 import { useLocation } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -362,7 +363,7 @@ export default function PendingOrders() {
 
                   <div className="flex items-center justify-between pt-2 border-t border-dashed border-slate-200">
                     <span className="text-xs text-slate-400">{order.items.length} item{order.items.length === 1 ? "" : "s"}</span>
-                    <span className="font-bold text-purple-700">Ksh {order.totalAmount.toFixed(2)}</span>
+                    <span className="font-bold text-purple-700">{currencyCode()} {order.totalAmount.toFixed(2)}</span>
                   </div>
 
                   <div className="flex items-center gap-2 pt-1">
@@ -483,24 +484,24 @@ export default function PendingOrders() {
                 <div className="space-y-1 text-[12.5px]">
                   <div className="flex justify-between text-slate-500">
                     <span>Subtotal</span>
-                    <span>Ksh {orderToPreview.subtotal.toFixed(2)}</span>
+                    <span>{currencyCode()} {orderToPreview.subtotal.toFixed(2)}</span>
                   </div>
                   {orderToPreview.tax > 0 && (
                     <div className="flex justify-between text-slate-500">
                       <span>Tax</span>
-                      <span>Ksh {orderToPreview.tax.toFixed(2)}</span>
+                      <span>{currencyCode()} {orderToPreview.tax.toFixed(2)}</span>
                     </div>
                   )}
                   {orderToPreview.discount > 0 && (
                     <div className="flex justify-between text-slate-500">
                       <span>Discount</span>
-                      <span>- Ksh {orderToPreview.discount.toFixed(2)}</span>
+                      <span>- {currencyCode()} {orderToPreview.discount.toFixed(2)}</span>
                     </div>
                   )}
                   <div className="border-t border-dashed border-slate-300 my-1" />
                   <div className="flex justify-between font-bold text-base">
                     <span>TOTAL</span>
-                    <span>Ksh {orderToPreview.totalAmount.toFixed(2)}</span>
+                    <span>{currencyCode()} {orderToPreview.totalAmount.toFixed(2)}</span>
                   </div>
                 </div>
 
