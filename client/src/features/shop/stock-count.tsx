@@ -438,6 +438,7 @@ export default function StockCount() {
             </div>
 
             {/* Pagination */}
+            {totalProducts > 0 && (
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4">
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600">Items per page:</span>
@@ -499,6 +500,7 @@ export default function StockCount() {
                 </Button>
               </div>
             </div>
+            )}
           </CardContent>
         </Card>
       </div>

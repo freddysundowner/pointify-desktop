@@ -291,7 +291,7 @@ export default function StockCountHistoryPage() {
           <CardHeader>
             <CardTitle>Stock Count Sessions</CardTitle>
             <CardDescription>
-              Showing {startIndex + 1}-{Math.min(startIndex + itemsPerPage, totalItems)} of {totalItems} sessions
+              {totalItems > 0 ? `Showing ${startIndex + 1}-${Math.min(startIndex + itemsPerPage, totalItems)} of ${totalItems} sessions` : "No stock counts yet"}
             </CardDescription>
           </CardHeader>
           <CardContent>

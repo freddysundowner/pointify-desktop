@@ -25,7 +25,7 @@ const timeAgo = (date) => {
 };
 
 import { 
-  DollarSign, 
+  DollarSign, CheckCircle,
   TrendingUp, 
   TrendingDown,
   Package, 
@@ -721,12 +721,22 @@ export default function BusinessDashboard() {
                     </tbody>
                   </table>
                 </div>: (
-                  <div className="text-center text-gray-600">
-                    No recent sales
+                  <div className="flex flex-col items-center py-10 text-center">
+                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-50">
+                      <ShoppingCart className="h-6 w-6 text-purple-500" />
+                    </div>
+                    <p className="text-sm font-bold text-ink">No sales yet</p>
+                    <p className="mt-1 text-sm text-ink-500">Sales will appear here as soon as you make one.</p>
+                    {!isSubscriptionExpired && (
+                      <Link href="/pos">
+                        <Button size="sm" className="mt-4">Open POS</Button>
+                      </Link>
+                    )}
                   </div>
                 )}
 
-                {/* Pagination */}
+                {/* Pagination (only when there is more than one page) */}
+                {totalPages > 1 && (
                 <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
                   <div className="text-sm text-gray-600">
                     Showing {startIndex + 1}-{Math.min(endIndex, recentSales.length)} of {recentSales.length}
@@ -737,7 +747,7 @@ export default function BusinessDashboard() {
                       size="sm"
                       onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                       disabled={currentPage === 1}
-                      className="bg-blue-500 text-white border-0 hover:bg-blue-600 disabled:bg-gray-300"
+                      className="h-8 w-8 p-0"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </Button>
@@ -749,14 +759,15 @@ export default function BusinessDashboard() {
                       size="sm"
                       onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                       disabled={currentPage === totalPages}
-                      className="bg-blue-500 text-white border-0 hover:bg-blue-600 disabled:bg-gray-300"
+                      className="h-8 w-8 p-0"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
+                )}
 
-                {!isSubscriptionExpired && (
+                {!isSubscriptionExpired && recentSales.length > 0 && (
                   <div className="mt-6">
                     <Link href="/sales">
                       <Button variant="outline" className="w-full">
@@ -781,6 +792,15 @@ export default function BusinessDashboard() {
                 <CardDescription className="text-ink-500 text-sm">Critical inventory status</CardDescription>
               </CardHeader>
               <CardContent className="p-4">
+                {lowStockProducts.length === 0 && (
+                  <div className="flex flex-col items-center py-8 text-center">
+                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50">
+                      <CheckCircle className="h-6 w-6 text-emerald-500" />
+                    </div>
+                    <p className="text-sm font-bold text-ink">All stocked up</p>
+                    <p className="mt-1 text-sm text-ink-500">No products are running low.</p>
+                  </div>
+                )}
                 <div className="space-y-3">
                   {lowStockProducts.slice(0, 10).map((product: { name: string | number | boolean | ReactElement<any, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | null | undefined; currentStock: string | number | boolean | ReactElement<any, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | null | undefined; status: string; }, index: Key | null | undefined) => (
                     <div key={index} className="flex items-center justify-between p-3 bg-gradient-to-r from-orange-50 to-red-50 rounded-lg border border-orange-200">
@@ -798,7 +818,7 @@ export default function BusinessDashboard() {
                   ))}
                 </div>
 
-                {!isSubscriptionExpired && (
+                {!isSubscriptionExpired && lowStockProducts.length > 0 && (
                   <div className="mt-4">
                     <Link href="/stock?filter=alerts">
                       <Button variant="outline" className="w-full  text-sm">
