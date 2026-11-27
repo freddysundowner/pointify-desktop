@@ -12,7 +12,7 @@ Node.js server serves the web app and forwards its requests to your ReggyPOS API
 ```bash
 cp .env.example .env     # set REGGYPOS_API_URL and SESSION_SECRET
 npm run build            # installs and builds the client and server
-npm start                # http://localhost:3000
+npm start                # http://localhost:3001
 ```
 Production: `pm2 start npm --name reggypos-web -- start`, with nginx and HTTPS in front.
 
