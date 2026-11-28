@@ -16,8 +16,10 @@ if ('serviceWorker' in navigator) {
       // Reload once when a new worker takes control so users never stay stuck
       // on a stale/buggy worker after a deploy.
       let reloadedForNewSW = false;
+      // First visit: the worker taking control is not an update, so no reload.
+      const hadController = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (reloadedForNewSW) return;
+        if (reloadedForNewSW || !hadController) return;
         reloadedForNewSW = true;
         location.reload();
       });

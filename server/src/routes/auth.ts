@@ -143,7 +143,15 @@ app.post("/api/business/register", async (req, res) => {
         setAdminId(data);
       }
 
-      // The makeReggyPOSRequest now returns null for auth failures instead of throwing errors
+      // Session for an account that no longer exists (e.g. after a demo reset)
+      // or an expired token: tell the client to sign out.
+      if (data && data.success === false && [401, 404].includes(Number(data.httpStatus ?? data.status))) {
+        return res.status(401).json({
+          error: "Session ended",
+          logout: true,
+          message: "Your session has ended. Please sign in again.",
+        });
+      }
       res.json(data);
     } catch (error) {
       console.error("Admin fetch error:", error);

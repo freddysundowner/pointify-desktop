@@ -5,6 +5,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Menu, X, Home, ScanBarcode, Package, BarChart3, History, Settings, User, LogOut, Store, ChevronDown, ChevronRight, TrendingUp, Receipt, ShoppingCart, Users, Truck, DollarSign, UserCheck, FileText, Shield, Edit, Clock, MoreHorizontal, Bell, Lock, BedDouble, CalendarDays, Plus, ArrowLeft } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/features/auth/useAuth";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setCurrency } from "@/store/slices/defaultCurrencySlicce";
 import { BrandLogo, BrandMark } from "@/components/brand/logo";
 import { useAttendantAuth } from "@/contexts/AttendantAuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -55,6 +57,12 @@ export default function DashboardLayout({ children, title, isDashboard = false }
   const { isExpired: isSubscriptionExpired } = useSubscriptionStatus();
   const [currentTime, setCurrentTime] = useState(new Date());
   const { shopData } = usePrimaryShop();
+  // Keep prices in the selected shop's currency (after reloads and shop switches).
+  const dispatchCurrency = useAppDispatch();
+  const selectedShopCurrency = useAppSelector((state: any) => state.shop?.selectedShopData?.currency || (shopData as any)?.currency);
+  useEffect(() => {
+    if (selectedShopCurrency) dispatchCurrency(setCurrency(selectedShopCurrency));
+  }, [selectedShopCurrency, dispatchCurrency]);
   const isRestaurantShop = !!shopData?.isRestaurant;
   const isGuestHouseShop = !!shopData?.isGuestHouse;
 

@@ -2,7 +2,8 @@ import { toast } from "./hooks/use-toast";
 import { useAppSelector } from "./store/hooks";
 import { currencyCode } from "./lib/money";
 
-export const APP_TIME_ZONE = 'Africa/Nairobi';
+export { APP_TIME_ZONE } from "./lib/timezone";
+import { APP_TIME_ZONE } from "./lib/timezone";
 
 export const formatDate = (date: Date) => {
     return date.toLocaleDateString('en-US', { 

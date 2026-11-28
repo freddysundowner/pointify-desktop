@@ -1,8 +1,13 @@
 const CACHE = '__CACHE_VERSION__';
 const SHELL = ['/', '/index.html'];
 
+// True when this worker replaces an older one (an app update), false on a
+// visitor's first load. Only updates should reload open tabs.
+let isUpdate = false;
+
 // Install: cache the app shell immediately
 self.addEventListener('install', (event) => {
+  isUpdate = !!self.registration.active;
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then((cache) => cache.addAll(SHELL))
@@ -16,6 +21,7 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
+    if (!isUpdate) return; // first visit: nothing stale to replace, don't reload the page
     const clients = await self.clients.matchAll({ type: 'window' });
     for (const client of clients) {
       // Force the page to reload onto the fresh worker + purged cache.

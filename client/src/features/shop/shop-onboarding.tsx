@@ -13,6 +13,8 @@ import { apiCall } from "@/lib/api-config";
 import AddressInput from "@/components/ui/address-input";
 import { queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
+import { useDispatch } from "react-redux";
+import { setCurrency } from "@/store/slices/defaultCurrencySlicce";
 
 const CURRENCIES: [string, string][] = [
   ["USD", "US Dollar"], ["EUR", "Euro"], ["GBP", "British Pound"], ["CAD", "Canadian Dollar"], ["AUD", "Australian Dollar"],
@@ -63,6 +65,7 @@ export default function ShopOnboarding() {
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const { admin, updateAdmin } = useAuth();
+  const dispatch = useDispatch();
   const { toast } = useToast();
   
   const [formData, setFormData] = useState({
@@ -140,6 +143,8 @@ export default function ShopOnboarding() {
       });
       
       const newShop = await response.json();
+      // Use the new shop's currency right away (prices and totals across the app).
+      if (newShop?.currency) dispatch(setCurrency(newShop.currency));
 
       // Update admin with new primary shop
       if (newShop && newShop._id && admin) {

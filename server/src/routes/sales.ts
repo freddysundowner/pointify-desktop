@@ -1006,6 +1006,10 @@ export function registerSalesRoutes(app: Express) {
       const token = extractToken(req);
       if (!token) return res.status(401).json({ error: "Authorization token required" });
       const queryParams = new URLSearchParams(req.query as any);
+      // The API expects the shop as "shop"; the web client sends "shopId".
+      if (!queryParams.get("shop") && queryParams.get("shopId")) queryParams.set("shop", queryParams.get("shopId")!);
+      // Empty filters (e.g. saleType=) would override the API's defaults and match nothing.
+      for (const [k, v] of [...queryParams.entries()]) if (v === "") queryParams.delete(k);
       const endpoint = `/sales/products/reports?${queryParams.toString()}`;
       const data = await makeReggyPOSRequest(endpoint, { headers: { 'Authorization': `Bearer ${token}` } });
       res.json(data);

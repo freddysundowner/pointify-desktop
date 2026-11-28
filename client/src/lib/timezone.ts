@@ -1,6 +1,5 @@
-// Force every date/time the app displays to be shown in Kenyan time
-// (East Africa Time, UTC+3) regardless of the viewer's device timezone or the
-// server timezone. Timestamps from the backend are stored in UTC; without this
+// Show every date/time in one configured time zone (VITE_APP_TIMEZONE),
+// falling back to the device's own zone. Timestamps from the backend are stored in UTC; without this
 // the app would render them in whatever timezone the browser/host happens to be
 // in, so a sale rung up at 5:52 PM in Nairobi could show as 2:52 PM.
 //
@@ -11,7 +10,12 @@
 // time without having to touch every call site. Explicit `timeZone` options are
 // always respected.
 
-export const APP_TIME_ZONE = 'Africa/Nairobi';
+// Time zone for all displayed dates: VITE_APP_TIMEZONE (e.g. "Africa/Nairobi")
+// if set at build time, otherwise the device's own time zone.
+export const APP_TIME_ZONE: string =
+  (import.meta.env.VITE_APP_TIMEZONE as string | undefined) ||
+  Intl.DateTimeFormat().resolvedOptions().timeZone ||
+  'UTC';
 
 type DateFormatMethod = 'toLocaleString' | 'toLocaleDateString' | 'toLocaleTimeString';
 

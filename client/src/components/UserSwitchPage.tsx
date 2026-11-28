@@ -1,4 +1,5 @@
 import { useLocation } from 'wouter';
+import { BrandMark } from '@/components/brand/logo';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { User, LogOut, ArrowLeft } from 'lucide-react';
@@ -28,11 +29,7 @@ export default function UserSwitchPage({ targetRoute }: UserSwitchPageProps) {
       <div className="w-full max-w-md">
         {/* Logo and Branding */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
-            <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center">
-              <div className="w-4 h-4 bg-purple-600 rounded-full"></div>
-            </div>
-          </div>
+          <BrandMark className="mx-auto mb-4 h-16 w-16" />
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Access Required</h1>
           <p className="text-gray-600">You need admin access to view this page</p>
         </div>

@@ -10,6 +10,7 @@ import { useAuth } from "@/features/auth/useAuth";
 import { useShop } from "@/features/shop/useShop";
 import { apiCall } from "@/lib/api-config";
 import dayjs from 'dayjs';
+import { APP_TIME_ZONE } from '@/lib/timezone';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
@@ -21,7 +22,7 @@ dayjs.extend(relativeTime);
 const timeAgo = (date) => {
   // Show the sale time in Kenyan time (EAT, UTC+3) so it matches the receipt and
   // the rest of the app, instead of raw UTC.
-  return dayjs(date).tz('Africa/Nairobi').format("DD/MM/YYYY hh:mm:ss A");
+  return dayjs(date).tz(APP_TIME_ZONE).format("DD/MM/YYYY hh:mm:ss A");
 };
 
 import { 

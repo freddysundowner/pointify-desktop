@@ -259,6 +259,11 @@ export async function makeReggyPOSRequest(
           if (isWriteMethod(options) && response.httpStatus) {
             return response;
           }
+          // No separate offline API: asking the same server again can't help,
+          // so pass the real error (e.g. 401 for a deleted account) through.
+          if (response.httpStatus && !hasDistinctLocalSource) {
+            return response;
+          }
           try {
             let localresponse = await makeLocalReggyPOSRequest(endpoint, options);
             return localresponse;
@@ -302,6 +307,11 @@ export async function makeReggyPOSRequest(
         if (response.success === false) {
           // Don't mask a definitive upstream write error as fake-success [].
           if (isWriteMethod(options) && response.httpStatus) {
+            return response;
+          }
+          // No separate offline API: asking the same server again can't help,
+          // so pass the real error (e.g. 401 for a deleted account) through.
+          if (response.httpStatus && !hasDistinctLocalSource) {
             return response;
           }
           try {
