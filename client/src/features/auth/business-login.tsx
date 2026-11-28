@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Eye, EyeOff, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { AuthShell, AuthHeading } from "@/components/brand/auth-shell";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "./useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useDemoLogins } from "@/lib/demo-login";
 
 export default function BusinessLogin() {
   const [, setLocation] = useLocation();
@@ -17,6 +18,10 @@ export default function BusinessLogin() {
   const { toast } = useToast();
   const { login } = useAuth();
   const isMobile = useIsMobile();
+  const demo = useDemoLogins();
+  useEffect(() => {
+    if (demo?.owner) setFormData({ email: demo.owner.email, password: demo.owner.password });
+  }, [demo]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -49,6 +54,7 @@ export default function BusinessLogin() {
           Back
         </button>
         <AuthHeading eyebrow="Owner" title="Sign in" subtitle="Manage your shops, stock and sales." />
+        {demo?.owner && <DemoNote lines={[demo.owner.email, demo.owner.password]} />}
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="email" className="text-ink-700">Email address</Label>
@@ -109,6 +115,12 @@ export default function BusinessLogin() {
         <p style={{ margin: "6px 0 0", fontSize: 14, color: "rgba(255,255,255,0.7)", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>Sign in to your dashboard</p>
       </div>
       <div style={{ flex: 1, background: "white", borderRadius: "28px 28px 0 0", padding: "32px 24px 24px", display: "flex", flexDirection: "column", gap: 20 }}>
+        {demo?.owner && (
+          <div style={{ borderRadius: 14, border: "1px solid #dcd3ff", background: "#f5f3ff", padding: "10px 14px", fontSize: 12 }}>
+            <div style={{ fontWeight: 700, color: "#5733c7" }}>Demo account · already filled in</div>
+            <div style={{ color: "#4f4c6b", marginTop: 2 }}>{demo.owner.email} · {demo.owner.password}</div>
+          </div>
+        )}
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div>
             <label style={labelStyle} htmlFor="email">Email Address</label>
@@ -149,6 +161,15 @@ export default function BusinessLogin() {
         </p>
         <p style={{ textAlign: "center", fontSize: 11, color: "#d1d5db", margin: 0, fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>© 2026 ReggyPOS. All rights reserved.</p>
       </div>
+    </div>
+  );
+}
+
+function DemoNote({ lines }: { lines: string[] }) {
+  return (
+    <div className="mb-5 rounded-xl border border-purple-200 bg-purple-50 px-4 py-3 text-xs">
+      <div className="font-bold text-purple-700">Demo account · already filled in</div>
+      <div className="mt-0.5 font-medium text-ink-600">{lines.join(" · ")}</div>
     </div>
   );
 }

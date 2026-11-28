@@ -21,6 +21,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       googleMapsApiKey: process.env.VITE_GOOGLE_MAPS_API_KEY
     });
   });
+  // Demo mode: login pages pre-fill these accounts when they are set in .env.
+  // Leave them empty on a real installation.
+  app.get('/api/demo-login', (_req, res) => {
+    const e = process.env;
+    const owner = e.DEMO_OWNER_EMAIL && e.DEMO_OWNER_PASSWORD ? { email: e.DEMO_OWNER_EMAIL, password: e.DEMO_OWNER_PASSWORD } : null;
+    const staff = e.DEMO_STAFF_PIN && e.DEMO_STAFF_PASSWORD ? { pin: e.DEMO_STAFF_PIN, password: e.DEMO_STAFF_PASSWORD } : null;
+    res.json({ enabled: !!(owner || staff), owner, staff });
+  });
   app.get("/api/network/stats", (req, res) => {
     res.json(networkMonitor.getStats());
   });

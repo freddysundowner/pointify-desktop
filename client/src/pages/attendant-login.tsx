@@ -1,4 +1,5 @@
-import { useState, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
+import { useDemoLogins } from '@/lib/demo-login';
 import { useLocation } from 'wouter';
 import { useMutation } from '@tanstack/react-query';
 import { Eye, EyeOff, User, Lock, ArrowLeft, Users, Delete } from 'lucide-react';
@@ -24,6 +25,11 @@ function AttendantLoginContent() {
   const { login } = useAttendantAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState<AttendantLoginForm>({ uniqueDigits: '', password: '' });
+  // Demo installations pre-fill the staff PIN and password (DEMO_STAFF_* in .env).
+  const demo = useDemoLogins();
+  useEffect(() => {
+    if (demo?.staff) setFormData({ uniqueDigits: String(demo.staff.pin), password: demo.staff.password });
+  }, [demo]);
   const isMobile = useIsMobile();
   // Restaurant Mode flags this browser (see shop-details.tsx) so staff can
   // sign in with just their unique staff number, no password. `useFallback`
@@ -112,6 +118,12 @@ function AttendantLoginContent() {
               Back
             </button>
             <AuthHeading eyebrow="Staff" title="Open the till" subtitle="Enter your staff PIN and password." />
+            {demo?.staff && (
+              <div className="mb-5 rounded-xl border border-purple-200 bg-purple-50 px-4 py-3 text-xs">
+                <div className="font-bold text-purple-700">Demo staff · already filled in</div>
+                <div className="mt-0.5 font-medium text-ink-600">PIN {demo.staff.pin} · {demo.staff.password}</div>
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <Label htmlFor="uniqueDigits" className="text-ink-700">Staff PIN</Label>
@@ -194,6 +206,12 @@ function AttendantLoginContent() {
         <p style={{ margin: "6px 0 0", fontSize: 14, color: "rgba(255,255,255,0.7)", fontFamily: "-apple-system,BlinkMacSystemFont,sans-serif" }}>Enter your PIN and password</p>
       </div>
       <div style={{ flex: 1, background: "white", borderRadius: "28px 28px 0 0", padding: "32px 24px 24px", display: "flex", flexDirection: "column", gap: 20 }}>
+        {demo?.staff && (
+          <div style={{ borderRadius: 14, border: "1px solid #dcd3ff", background: "#f5f3ff", padding: "10px 14px", fontSize: 12 }}>
+            <div style={{ fontWeight: 700, color: "#5733c7" }}>Demo account · already filled in</div>
+            <div style={{ color: "#4f4c6b", marginTop: 2 }}>PIN {demo.staff.pin} · {demo.staff.password}</div>
+          </div>
+        )}
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div>
             <label style={labelStyle} htmlFor="uniqueDigits">Staff PIN</label>
