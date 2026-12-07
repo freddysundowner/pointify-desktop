@@ -13,3 +13,4 @@
 !.env.example
 server/.env
 client/.env
+.DS_Store
