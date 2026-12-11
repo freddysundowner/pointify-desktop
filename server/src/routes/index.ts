@@ -24,6 +24,7 @@ import { registerPaymentRoutes } from "./payments.js";
 import { registerSyncRoutes } from "./sync.js";
 import { registerAccompanimentRoutes } from "./accompaniments.js";
 import { registerBookingRoutes } from "./bookings.js";
+import { registerConnectRoutes } from "./connect.js";
 import { requireAuth, useUpstreamTokenForAttendants } from "../middleware/require-auth.js";
 
 
@@ -43,6 +44,9 @@ export function registerAllRoutes(app: Express) {
   app.use("/api/cashflow-categories", requireAuth);
   app.use("/api/settings", requireAuth);
   app.use("/api/sales/email-receipt", requireAuth); // local email handler had no check
+
+  // Before the attendant token swap below: these carry their own short-lived token.
+  registerConnectRoutes(app);
 
   // Runs after the gates above so they still see the attendant's signed token.
   app.use("/api", useUpstreamTokenForAttendants);

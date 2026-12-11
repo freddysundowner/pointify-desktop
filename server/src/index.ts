@@ -46,7 +46,7 @@ app.use((req, res, next) => {
     if (routePath.startsWith("/api")) {
       const duration = Date.now() - start;
       let logLine = `${req.method} ${routePath} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
+      if (capturedJsonResponse && !routePath.startsWith("/api/connect")) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
       }
       if (logLine.length > 120) logLine = logLine.slice(0, 119) + "…";

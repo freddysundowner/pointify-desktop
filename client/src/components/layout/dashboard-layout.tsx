@@ -93,7 +93,7 @@ export default function DashboardLayout({ children, title, isDashboard = false }
     '/customers', '/suppliers',
     '/stock/products', '/stock/categories', '/stock/summary', '/stock/count', '/stock/bad-stock', '/stock/transfer',
     '/expenses', '/cashflow', '/profit-loss', '/debtors',
-    '/printer-config', '/sms-settings', '/subscription',
+    '/printer-config', '/sms-settings', '/subscription', '/connected-apps',
     '/settings', '/edit-profile', '/reports',
   ]);
   const isTopLevelRoute = topLevelRoutes.has(location);

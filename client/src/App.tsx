@@ -98,6 +98,8 @@ const DebtorsPage = lazy(() => import("@/pages/debtors"));
 const DebtPaymentsPage = lazy(() => import("@/pages/debt-payments"));
 const PrinterConfigPage = lazy(() => import("@/pages/printer-config"));
 const SettingsPage = lazy(() => import("@/pages/settings"));
+const ConnectPage = lazy(() => import("@/pages/connect"));
+const ConnectedAppsPage = lazy(() => import("@/pages/connected-apps"));
 const SmsSettingsPage = lazy(() => import("@/pages/sms-settings"));
 const AttendantsPage = lazy(() => import("@/features/attendants/attendants"));
 const OrdersPage = lazy(() => import("@/pages/orders"));
@@ -586,6 +588,7 @@ function AppContent() {
             <Route path="/debt-payments" component={DebtPaymentsPage} />
             <Route path="/printer-config" component={PrinterConfigPage} />
             <Route path="/settings" component={SettingsPage} />
+            <Route path="/connected-apps" component={ConnectedAppsPage} />
             <Route path="/sms-settings" component={SmsSettingsPage} />
 
             <Route path="/discount-reports" component={DiscountReports} />
@@ -783,6 +786,15 @@ function AppContent() {
 }
 
 function App() {
+  // Another system sent someone here to approve it. Shown on its own: none of the till's sign-in logic runs, because it
+  // moves visitors with a saved attendant or an old session to other screens. The page asks for the password itself.
+  if (window.location.pathname.replace(/\/+$/, "") === "/connect") {
+    return (
+      <Suspense fallback={null}>
+        <ConnectPage />
+      </Suspense>
+    );
+  }
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>

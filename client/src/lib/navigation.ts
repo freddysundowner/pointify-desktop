@@ -109,6 +109,7 @@ export const getMenuGroups = (isAttendant: boolean, isRestaurant: boolean = fals
       { href: "/attendants", label: "Attendants" },
       { href: "/printer-config", label: "Printer Setup" },
       { href: "/sms-settings", label: "SMS Settings" },
+      { href: "/connected-apps", label: "Connected Apps" },
       { href: "/subscription", label: "Subscription" },
     ]
   },
@@ -184,6 +185,7 @@ export const menuGroups: MenuGroup[] = [
       { href: "/attendants", label: "Attendants" },
       { href: "/printer-config", label: "Printer Setup" },
       { href: "/sms-settings", label: "SMS Settings" },
+      { href: "/connected-apps", label: "Connected Apps" },
       { href: "/subscription", label: "Subscription" },
     ]
   },
